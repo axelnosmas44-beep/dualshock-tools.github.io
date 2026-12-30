@@ -82,8 +82,10 @@ export async function loadAllTemplates() {
   const edgeProgressModalHtml = await loadTemplate('edge-progress-modal');
   const edgeModalHtml = await loadTemplate('edge-modal');
   const donateModalHtml = await loadTemplate('donate-modal');
+  const ps3Art = await loadSvgAsset('ps3.svg');
   const xboxArt = await loadSvgAsset('xbox.svg');
-  const xboxModalHtml = (await loadTemplate('xbox-modal')).replace('<!-- xbox-art -->', () => xboxArt);
+  const xboxModalHtml = (await loadTemplate('xbox-modal')).replace('<!-- xbox-art -->', () => xboxArt)
+    .replace('<!-- ps3-art -->', () => ps3Art);
   const savModalHtml = await loadTemplate('sav-modal');
   const quickTestModalHtml = await loadTemplate('quick-test-modal');
   const calibrationHistoryModalHtml = await loadTemplate('calibration-history-modal');

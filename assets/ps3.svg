@@ -1,0 +1,41 @@
+<svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg" fill="#e2ecfa" stroke="#293d5d" stroke-width="5" stroke-linejoin="round">
+  <g fill="#c1d5ef">
+    <rect id="p3-l2-impulse" x="170" y="12" width="203" height="95" rx="40"/>
+    <rect id="p3-r2-impulse" x="827" y="12" width="203" height="95" rx="40"/>
+    <rect id="p3-l1" x="146" y="85" width="251" height="100" rx="35"/>
+    <rect id="p3-r1" x="803" y="85" width="251" height="100" rx="35"/>
+  </g>
+  <g text-anchor="middle" fill="#243853" stroke="none" font-family="system-ui" font-weight="700" font-size="36">
+    <text x="271" y="62">L2</text><text x="928" y="62">R2</text>
+    <text x="271" y="129">L1</text><text x="928" y="129">R1</text>
+  </g>
+  <path d="M266 144 C158 144 98 206 81 334 L22 684 Q12 783 107 782 C194 780 228 629 292 557 Q339 673 479 617 L721 617 Q861 673 908 557 C972 629 1006 780 1093 782 Q1188 783 1178 684 L1119 334 C1102 206 1042 144 934 144Z"/>
+  <g fill="#f7faff" stroke="#9bb0c9">
+    <circle cx="266" cy="320" r="151"/><circle cx="934" cy="320" r="151"/>
+  </g>
+  <path id="p3-dpad-up-arm" d="M230 205 H302 V267 L266 298 L230 267Z"/>
+  <path id="p3-dpad-down-arm" d="M230 435 H302 V373 L266 342 L230 373Z"/>
+  <path id="p3-dpad-left-arm" d="M151 284 V356 H213 L244 320 L213 284Z"/>
+  <path id="p3-dpad-right-arm" d="M381 284 V356 H319 L288 320 L319 284Z"/>
+  <circle id="p3-a" cx="934" cy="419" r="43"/>
+  <circle id="p3-b" cx="1033" cy="320" r="43"/>
+  <circle id="p3-x" cx="835" cy="320" r="43"/>
+  <circle id="p3-y" cx="934" cy="221" r="43"/>
+  <g stroke-width="8" fill="none" stroke-linecap="round">
+    <path d="M914 399 L954 439 M914 439 L954 399" stroke="#2456aa"/>
+    <circle cx="1033" cy="320" r="24" stroke="#c03637"/>
+    <rect x="815" y="300" width="40" height="40" stroke="#a42d83"/>
+    <path d="M934 195 L960 236 H908Z" stroke="#007968"/>
+  </g>
+  <rect id="p3-view" x="455" y="271" width="86" height="41" rx="8"/>
+  <path id="p3-menu" d="M663 263 L746 292 L663 321Z"/>
+  <circle id="p3-ps" cx="600" cy="402" r="54"/>
+  <g stroke="none" fill="#243853" font-family="system-ui" text-anchor="middle" font-weight="700">
+    <text x="498" y="249" font-size="27">SELECT</text><text x="702" y="249" font-size="27">START</text>
+    <text x="600" y="416" font-size="39">PS</text>
+  </g>
+  <circle cx="421" cy="516" r="110" fill="#b4cbe6"/>
+  <circle cx="779" cy="516" r="110" fill="#b4cbe6"/>
+  <g id="p3-l3cap"><circle id="p3-l3" cx="421" cy="516" r="76"/><circle cx="421" cy="516" r="56" fill="none"/></g>
+  <g id="p3-r3cap"><circle id="p3-r3" cx="779" cy="516" r="76"/><circle cx="779" cy="516" r="56" fill="none"/></g>
+</svg>

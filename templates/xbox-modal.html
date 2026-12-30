@@ -6,6 +6,17 @@
         <button type="button" class="btn-close" aria-label="Quitter le diagnostic" id="xbExit"></button>
       </div>
       <div class="modal-body">
+        <div id="xbPs3" hidden class="mb-2">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-primary" id="xbUsb">Connexion USB directe</button>
+            <span id="xbUsbHint" role="status"></span>
+          </div>
+          <details class="mt-1"><summary>La manette ne répond pas ?</summary>
+            Utilisez un câble mini-USB de données et appuyez sur PS. Si un pilote convertit la manette en XInput,
+            choisissez son nom dans la liste, même si Windows indique Xbox. Vérifiez que chaque touche correspond au dessin.
+            Si aucun signal n’arrive, le rapport reste accessible en saisie manuelle.
+          </details>
+        </div>
         <div class="row g-2 align-items-center mb-3">
           <div class="col-md-5"><select class="form-select form-select-sm" id="xbPad" aria-label="Manette à tester"></select></div>
           <div class="col-md-3"><select class="form-select form-select-sm" id="xbModel" aria-label="Modèle pour le rapport">
@@ -20,14 +31,14 @@
               <div class="d-flex justify-content-between align-items-center">
                 <h2>1 · Boutons et gâchettes</h2><strong id="xbCount"></strong>
               </div>
-              <p>Testez chaque touche. Pressez LT et RT à fond puis relâchez.</p>
-              <div id="xbArt" aria-hidden="true"><!-- xbox-art --></div>
+              <p id="xbGuide"></p>
+              <div id="xbArt" aria-hidden="true"><div id="xbXboxArt"><!-- xbox-art --></div><div id="xbPs3Art" hidden><!-- ps3-art --></div></div>
               <div class="d-flex gap-3 mb-2">
                 <div class="flex-fill"><span id="xbLT"></span><progress id="xbBar0" max="1" value="0" aria-label="LT"></progress></div>
                 <div class="flex-fill"><span id="xbRT"></span><progress id="xbBar1" max="1" value="0" aria-label="RT"></progress></div>
               </div>
               <div id="xbKeys"></div>
-              <p class="mt-2 mb-0">Nombre d’appuis par touche. LS et RS = clics des sticks. Xbox et Partager sont hors test.</p>
+              <p class="mt-2 mb-0" id="xbLegend"></p>
               <strong class="xb-warn" id="xbRapid"></strong>
             </section>
           </div>

@@ -1,9 +1,9 @@
 import { createSavPdf } from './sav-pdf.js';
 import { encodeProduct, previewProduct } from './sav-barcode.js';
 
-import { groups, names, xboxChecks } from './xbox-analysis.js';
+import { groups } from './xbox-analysis.js';
 
-let xbox = null;
+let diagnostic = null;
 const manualChecks = new Set();
 const sonyChecks = {
   usb: 'Connecteur USB', buttons: 'Boutons', trackpad: 'Pavé tactile',
@@ -28,16 +28,16 @@ const keyNames = {
 };
 
 function buildKeyPicker() {
-  const presses = xbox?.measured ? xbox.presses : device?.manager.quickTestPresses;
-  const previous = xbox ? Array.from(el('Keys').querySelectorAll(':checked'), node => node.value) : [];
+  const presses = diagnostic?.measured ? diagnostic.presses : device?.manager.quickTestPresses;
+  const previous = diagnostic ? Array.from(el('Keys').querySelectorAll(':checked'), node => node.value) : [];
   const ds4 = device?.model === 'DS4';
   el('Keys').replaceChildren();
   el('PressHint').textContent = presses
     ? 'Le chiffre indique les appuis détectés pendant le test. Zéro peut aussi signifier que la touche n’a pas été essayée. Sélectionnez les défauts confirmés.'
     : 'Sélectionnez les touches en panne pour les nommer dans le PDF.';
-  const options = xbox ? Object.entries(groups)
+  const options = diagnostic ? Object.entries(groups)
     .filter(([id, ids]) => ids.length > 1 && value(id) === 'Défaut')
-    .flatMap(([, ids]) => ids.map(i => [String(i), names[i]])) : Object.entries(keyNames);
+    .flatMap(([, ids]) => ids.map(i => [String(i), diagnostic.names[i]])) : Object.entries(keyNames);
   for (const [key, name] of options) {
     if (ds4 && key === 'mute') continue;
     const input = document.createElement('input');
@@ -61,8 +61,8 @@ function failures() {
   return Object.entries(checks)
     .filter(([id]) => value(id) === 'Défaut')
     .map(([id, name]) => {
-      const chosen = xbox ? keys.filter(k => groups[id]?.includes(names.indexOf(k))) : id === 'buttons' ? keys : [];
-      return chosen.length ? (xbox ? 'Touches' : name) + ' (' + chosen.join(', ') + ')' : name;
+      const chosen = diagnostic ? keys.filter(k => groups[id]?.includes(diagnostic.names.indexOf(k))) : id === 'buttons' ? keys : [];
+      return chosen.length ? (diagnostic ? 'Touches' : name) + ' (' + chosen.join(', ') + ')' : name;
     });
 }
 
@@ -70,7 +70,7 @@ function updateFailures() {
   const list = failures();
   el('Failures').hidden = !list.length;
   el('FailureList').textContent = list.join(' • ');
-  el('ButtonDetails').hidden = xbox ? !el('Keys').childElementCount : value('buttons') !== 'Défaut';
+  el('ButtonDetails').hidden = diagnostic ? !el('Keys').childElementCount : value('buttons') !== 'Défaut';
 }
 
 function resetDraft() {
@@ -109,20 +109,20 @@ function battery() {
   return charge_level + ' %' + (is_charging ? ' en charge' : '');
 }
 
-export function clearXboxReport() {
-  if (!xbox) return;
-  xbox = null;
+export function clearPadReport() {
+  if (!diagnostic) return;
+  diagnostic = null;
   checks = sonyChecks;
   manualChecks.clear();
   buildChecks();
   resetDraft();
 }
 
-export function openXboxReport(data) {
-  const previous = xbox;
-  xbox = data;
+export function openPadReport(data) {
+  const previous = diagnostic;
+  diagnostic = data;
   if (!previous) {
-    checks = xboxChecks;
+    checks = diagnostic.checks;
     buildChecks();
     resetDraft();
   }
@@ -130,6 +130,7 @@ export function openXboxReport(data) {
   for (const [key, result] of Object.entries(data.results)) {
     if (!manualChecks.has(key)) el(key).selectedIndex = result === true ? 1 : result === false ? 2 : 0;
   }
+  if (data.sixaxis && !manualChecks.has('haptic')) el('haptic').selectedIndex = 3;
   buildKeyPicker();
   showReport();
 }
@@ -150,12 +151,12 @@ function showReport() {
   el('Hint').textContent = (results ? 'Dernier test rapide importé. ' : '') +
     'Vérifiez les résultats et complétez les contrôles effectués en magasin.';
   el('Measure').hidden = !device || device.model === 'VR2';
-  el('XboxSummary').hidden = !xbox?.measured;
-  el('Back').hidden = !xbox;
-  el('Title').textContent = 'Rapport SAV · ' + (xbox ? 'Xbox' : 'Manette');
-  if (xbox) {
-    el('Source').textContent = xbox.measured ? 'Relevés Xbox · Vérifiez le modèle et renseignez le numéro de série.' : 'Xbox · Saisie manuelle sans connexion';
-    el('XboxSummary').textContent = [...xbox.measures, ...xbox.warnings].join('\n');
+  el('XboxSummary').hidden = !diagnostic?.measured;
+  el('Back').hidden = !diagnostic;
+  el('Title').textContent = 'Rapport SAV · ' + (diagnostic?.family || 'Manette');
+  if (diagnostic) {
+    el('Source').textContent = diagnostic.measured ? 'Relevés ' + diagnostic.family + ' · Vérifiez le modèle et renseignez le numéro de série.' : diagnostic.family + ' · Saisie manuelle sans connexion';
+    el('XboxSummary').textContent = [...diagnostic.measures, ...diagnostic.warnings].join('\n');
     el('Hint').textContent = 'Confirmez les résultats proposés. Les contrôles incomplets ou à vérifier restent « Non testé ». Choisissez « Défaut » pour préciser les touches en panne.';
   }
   bootstrap.Modal.getOrCreateInstance(el('Modal')).show();
@@ -210,7 +211,7 @@ async function download() {
     const pdf = await createSavPdf({
       date, reference, product, store: value('Store'), agent: value('Agent'),
       model: value('Model'), serial: value('Serial'), battery: battery(),
-      xbox: xbox?.measured ? xbox.measures : null, connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
+      diagnostic: diagnostic?.measured ? { family: diagnostic.family, measures: diagnostic.measures } : null, connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
       decision: value('Decision'), action: value('Action'),
       failures: failures(),
       rows: Object.entries(checks).map(([key, title]) => [title, value(key)])
@@ -248,8 +249,8 @@ export function initSavReport() {
   buildChecks();
   buildKeyPicker();
   el('Checks').onchange = event => {
-    if (xbox) manualChecks.add(event.target.id.slice(3));
-    if (xbox || event.target === el('buttons')) buildKeyPicker();
+    if (diagnostic) manualChecks.add(event.target.id.slice(3));
+    if (diagnostic || event.target === el('buttons')) buildKeyPicker();
     updateFailures();
   };
   el('Keys').onchange = updateFailures;
@@ -270,15 +271,15 @@ export function initSavReport() {
     el('Modal').querySelector('.modal-body').scrollTop = 0;
   });
   el('Modal').addEventListener('hidden.bs.modal', () => {
-    if (xbox) xbox.back();
+    if (diagnostic) diagnostic.back();
   });
   el('Manual').onclick = el('Open').onclick = showReport;
   el('Read').onclick = capture;
   el('Download').onclick = download;
   el('Clear').onclick = () => {
     if (!confirm('Effacer ce dossier et les résultats du test rapide ?')) return;
-    if (xbox) {
-      const { reset, back } = xbox;
+    if (diagnostic) {
+      const { reset, back } = diagnostic;
       reset();
       el('Modal').addEventListener('hidden.bs.modal', back, { once: true });
       bootstrap.Modal.getInstance(el('Modal')).hide();

@@ -1,5 +1,6 @@
-import { compatible, names, newRun, restStats, pct, reportData } from './xbox-analysis.js';
-import { openXboxReport, clearXboxReport } from './sav-report.js';
+import { ps3Checks, ps3Names, ps3Compatible, Ps3Usb } from './ps3.js';
+import { compatible, xboxChecks, names as xboxNames, newRun, restStats, pct, reportData } from './xbox-analysis.js';
+import { openPadReport, clearPadReport } from './sav-report.js';
 
 const el = id => document.getElementById('xb' + id);
 const artIds = ['a','b','x','y','l1','r1','l2-impulse','r2-impulse','view','menu','l3','r3',
@@ -36,21 +37,43 @@ function graph(canvas, stick) {
   ctx.restore();
 }
 
-export function initXbox() {
+export function initPadTests() {
   const modal = bootstrap.Modal.getOrCreateInstance(el('Modal'));
-  const keys = names.map(() => el('Keys').appendChild(document.createElement('span')));
-  const shapes = artIds.map(id => el('-' + id));
+  const xboxModels = Array.from(el('Model').options, o => o.value);
+  const sixaxis = () => ps3 && el('Model').value === 'PS3 · SIXAXIS';
+  let ps3, family, names, keys, shapes, usb, connecting;
+  function art(id) { return document.getElementById((ps3 ? 'p3-' : 'xb-') + id); }
+  function open(isPs3) {
+    ps3 = isPs3;
+    family = ps3 ? 'PS3' : 'Xbox';
+    names = ps3 ? ps3Names : xboxNames;
+    el('Keys').replaceChildren();
+    keys = names.map(() => el('Keys').appendChild(document.createElement('span')));
+    shapes = (ps3 ? [...artIds, 'ps'] : artIds).map(art);
+    el('Ps3').hidden = el('Ps3Art').hidden = !ps3;
+    el('XboxArt').hidden = ps3;
+    el('Title').textContent = 'Diagnostic ' + family;
+    el('Legend').textContent = ps3 ? 'L3 et R3 = clics des sticks. La touche PS peut être interceptée par Windows.'
+      : 'Nombre d’appuis par touche. LS et RS = clics des sticks. Xbox et Partager sont hors test.';
+    el('Guide').textContent = 'Testez chaque touche. Pressez ' + names[6] + ' et ' + names[7] + ' à fond puis relâchez.';
+    const models = ps3 ? ['PS3 · DualShock 3', 'PS3 · SIXAXIS', 'PS3 · Compatible'] : xboxModels;
+    el('Model').replaceChildren(...models.map(label => new Option(label)));
+    for (const i of [0,1]) el('Bar' + i).setAttribute('aria-label', names[6+i]);
+    reset();
+    modal.show();
+  }
   let run, selected, lost, sampling, frame, lastTime, choices, active, rendered;
   let hasReport = false;
   function pads() {
     try {
-      return Array.from(navigator.getGamepads()).filter(compatible);
+      return Array.from(navigator.getGamepads()).filter(ps3 ? ps3Compatible : compatible);
     } catch {
       return null;
     }
   }
   function current() {
     if (!selected || lost) return null;
+    if (usb) return usb.read();
     return pads()?.find(p => p.index === selected.index && p.id === selected.id);
   }
   function stopRest(message = '') {
@@ -62,6 +85,9 @@ export function initXbox() {
   }
   function disconnect() {
     lost = true;
+    usb?.close();
+    el('Usb').disabled = true;
+    el('UsbHint').textContent = '';
     el('Retry').disabled = true;
     stopRest('Relevés conservés. Pour recommencer, cliquez sur « Nouvelle manette ».');
     el('Status').textContent = 'Déconnectée · résultats figés';
@@ -69,11 +95,16 @@ export function initXbox() {
     el('Pad').disabled = true;
   }
   function reset() {
-    run = newRun();
+    run = newRun(names);
+    usb?.close();
+    usb = null;
     choices = selected = rendered = null;
+    el('Usb').disabled = !navigator.hid?.requestDevice;
+    el('UsbHint').textContent = el('Usb').disabled ? 'USB direct indisponible. Essayez Chrome ou Edge sur PC.'
+      : 'Utilisez un câble mini-USB ou sélectionnez la manette déjà reconnue ci-dessous.';
     el('Retry').disabled = true;
     lost = hasReport = false;
-    clearXboxReport();
+    clearPadReport();
     el('Pad').replaceChildren();
     el('Pad').disabled = false;
     el('Feel').selectedIndex = el('Model').selectedIndex = 0;
@@ -83,41 +114,53 @@ export function initXbox() {
     render();
   }
   function restart() {
-    if ((selected || hasReport) && !confirm('Effacer les mesures et le dossier Xbox en cours ?')) return;
+    if ((selected || hasReport) && !confirm('Effacer les mesures et le dossier en cours ?')) return;
     reset();
   }
   function pick(pad) {
     selected = { id: pad.id, index: pad.index };
+    if (usb) {
+      el('Pad').replaceChildren(new Option(pad.id, '-1'));
+      el('Pad').disabled = true;
+    }
+    el('Usb').disabled = true;
+    el('UsbHint').textContent = usb ? 'Lecture USB directe active.' : 'Connexion via le pilote du PC.';
     el('Pad').value = String(pad.index);
     el('Status').textContent = 'Connectée · vérifiez le modèle';
     el('Retry').disabled = el('Rest').disabled = false;
+    if (sixaxis()) {
+      el('Rumble').disabled = el('Feel').disabled = true;
+      el('RumbleHint').textContent = 'SIXAXIS sans moteurs de vibration.';
+      return;
+    }
     const available = !!pad.vibrationActuator?.playEffect;
     el('Rumble').disabled = !available;
     el('RumbleHint').textContent = available ? 'Lancez le test, puis indiquez le résultat.'
       : 'Test indisponible sur cette connexion. Laissez « Non testé ».';
   }
   function discover() {
+    if (usb) return;
     const list = pads();
     const signature = JSON.stringify(list?.map(p => [p.index, p.id]) ?? 'unsupported');
     if (signature === choices) return;
     choices = signature;
     const dropdown = el('Pad');
-    dropdown.replaceChildren(new Option('Sélectionnez une manette Xbox', ''));
+    dropdown.replaceChildren(new Option('Sélectionnez une manette ' + family, ''));
     for (const p of list || []) dropdown.add(new Option((p.index + 1) + ' · ' + p.id, String(p.index)));
     dropdown.disabled = !list?.length;
     el('Status').textContent = !list ? 'Accès indisponible. Essayez Chrome ou Edge sur PC.'
       : list.length ? 'Choisissez la manette à tester.'
-      : 'Branchez la Xbox en USB et appuyez sur A.';
+      : ps3 ? 'Branchez la manette et appuyez sur PS.' : 'Branchez la Xbox en USB et appuyez sur A.';
     if (selected) {
       dropdown.value = String(selected.index);
       el('Status').textContent = 'Connectée · vérifiez le modèle';
       return;
     }
-    if (!hasReport && list?.length === 1 && /xbox|xinput|x-box/i.test(list[0].id)) pick(list[0]);
+    if (!ps3 && !hasReport && list?.length === 1 && /xbox|xinput|x-box/i.test(list[0].id)) pick(list[0]);
   }
   function render(pad) {
     const { sticks, buttons } = run;
-    el('Count').textContent = buttons.filter(b => b.presses).length + ' / 16 détectés';
+    el('Count').textContent = buttons.filter(b => b.presses).length + ' / ' + names.length + ' détectés';
     buttons.forEach((b, i) => {
       keys[i].textContent = names[i] + ' · ' + b.presses;
       keys[i].classList.toggle('rapid', b.rapid);
@@ -131,9 +174,9 @@ export function initXbox() {
     sticks.forEach((s, i) => {
       const t = i ? 'RT' : 'LT';
       const v = pad?.buttons[6+i].value || 0;
-      el(t).textContent = t + '  ' + percent(v) + '  ·  max ' + percent(buttons[6+i].peak);
+      el(t).textContent = names[6+i] + '  ' + percent(v) + '  ·  max ' + percent(buttons[6+i].peak);
       el('Bar' + i).value = v;
-      el(i ? '-r3cap' : '-l3cap').setAttribute('transform', 'translate(' + 33*s.x + ' ' + 33*s.y + ')');
+      art(i ? 'r3cap' : 'l3cap').setAttribute('transform', 'translate(' + 33*s.x + ' ' + 33*s.y + ')');
       graph(el('Graph' + i), s);
       el('Stats' + i).textContent = 'Tour  ' + percent(s.coverage) + '  ·  Écart  ' + pct(s.error) +
         '\nDérive  ' + pct(s.rest?.drift) + '  ·  Pic  ' + pct(s.rest?.peak) + (s.review ? '\nÀ vérifier' : '');
@@ -160,21 +203,59 @@ export function initXbox() {
   function poll(time) {
     if (!active) return;
     frame = requestAnimationFrame(poll);
-    if (lost) return;
+    if (lost || connecting) return;
     discover();
     if (!selected) return;
     const pad = current();
     if (!pad) return disconnect();
-    run.buttons.forEach((b, i) => b.add(pad.buttons[i], i === 6 || i === 7, time));
+    if (sampling && usb && performance.now() - usb.last > 200) stopRest('Signal interrompu. Relancez la mesure.');
+    run.buttons.forEach((b, i) => {
+      if (pad.buttons[i]) b.add(pad.buttons[i], i === 6 || i === 7, time);
+    });
     run.sticks.forEach((s, i) => s.add(pad.axes[2*i], pad.axes[2*i+1]));
     if (sampling) sample(time);
     lastTime = time;
-    const state = pad.axes.slice(0,4).join() + '/' + pad.buttons.slice(0,16).map(b => b.value).join();
+    const state = pad.axes.slice(0,4).join() + '/' + pad.buttons.slice(0,names.length).map(b => b.value + Number(b.pressed)).join();
     if (state !== rendered) {
       render(pad);
       rendered = state;
     }
   }
+  el('Model').onchange = () => {
+    const pad = current();
+    if (!ps3 || !pad) return;
+    el('Feel').selectedIndex = 0;
+    el('Feel').disabled = true;
+    run.vibration = null;
+    pick(pad);
+  };
+  el('Usb').onclick = async () => {
+    if (!ps3 || selected || connecting) return;
+    if (hasReport && !confirm('Ouvrir une nouvelle connexion et effacer le dossier manuel ?')) return;
+    const reader = new Ps3Usb();
+    connecting = true;
+    for (const id of ['Usb','Pad','Exit','New','Report']) el(id).disabled = true;
+    el('UsbHint').textContent = 'Choisissez PLAYSTATION(R)3 Controller et appuyez sur PS.';
+    try {
+      if (!await reader.open()) {
+        el('UsbHint').textContent = 'Sélection annulée. Vous pouvez réessayer.';
+        return;
+      }
+      if (hasReport) reset();
+      usb = reader;
+      pick(reader.state);
+    } catch {
+      el('UsbHint').textContent = 'Aucun signal USB direct. Vérifiez le câble ou utilisez la liste du pilote.';
+    } finally {
+      connecting = false;
+      for (const id of ['Exit','New','Report']) el(id).disabled = false;
+      if (!usb) {
+        reader.close();
+        choices = null;
+        el('Usb').disabled = false;
+      }
+    }
+  };
   el('Pad').onchange = () => {
     const pad = pads()?.find(p => String(p.index) === el('Pad').value);
     if (!pad || ((hasReport || selected) &&
@@ -182,7 +263,10 @@ export function initXbox() {
       el('Pad').value = selected ? String(selected.index) : '';
       return;
     }
+    const model = el('Model').value;
+    const initial = !selected && !hasReport;
     reset();
+    if (initial) el('Model').value = model;
     pick(pad);
   };
   el('Rest').onclick = () => {
@@ -204,14 +288,14 @@ export function initXbox() {
       const status = await actuator.playEffect('dual-rumble', {
         duration: 700, strongMagnitude: .8, weakMagnitude: .8, startDelay: 0
       });
-      if (run !== attempt || lost) return;
+      if (run !== attempt || lost || sixaxis()) return;
       if (status !== 'complete') throw new Error('incomplete');
       el('Feel').disabled = false;
       el('RumbleHint').textContent = 'Avez-vous ressenti les vibrations ? Choisissez le résultat.';
     } catch {
       if (run === attempt) el('RumbleHint').textContent = 'Commande indisponible ou interrompue. Aucun défaut déduit.';
     } finally {
-      if (run === attempt && !lost) el('Rumble').disabled = false;
+      if (run === attempt && !lost && !sixaxis()) el('Rumble').disabled = false;
     }
   };
   el('Feel').onchange = () => {
@@ -221,7 +305,7 @@ export function initXbox() {
   el('Retry').onclick = () => {
     const pad = current();
     if (!pad || !confirm('Recommencer les mesures ? Les champs saisis manuellement seront conservés.')) return;
-    run = newRun();
+    run = newRun(names);
     rendered = null;
     stopRest();
     el('Feel').selectedIndex = 0;
@@ -230,7 +314,7 @@ export function initXbox() {
   };
   el('New').onclick = restart;
   el('Exit').onclick = () => {
-    if ((selected || hasReport) && !confirm('Quitter le diagnostic Xbox et effacer ce dossier ?')) return;
+    if ((selected || hasReport) && !confirm('Quitter le diagnostic et effacer ce dossier ?')) return;
     modal.hide();
     reset();
   };
@@ -246,12 +330,17 @@ export function initXbox() {
   window.addEventListener('gamepaddisconnected', e => {
     if (selected && e.gamepad.index === selected.index) disconnect();
   });
-  el('Open').onclick = () => { reset(); modal.show(); };
+  navigator.hid?.addEventListener('disconnect', event => {
+    if (usb && !lost && usb.device === event.device) disconnect();
+  });
+  el('Open').onclick = () => open(false);
+  document.getElementById('ps3Open').onclick = () => open(true);
   el('Report').onclick = () => {
     hasReport = true;
     modal.hide();
-    openXboxReport({
-      ...reportData(run), model: el('Model').value, measured: !!selected,
+    openPadReport({
+      ...reportData(run, names), family, names, checks: ps3 ? ps3Checks : xboxChecks, sixaxis: sixaxis(),
+      model: el('Model').value, measured: !!selected,
       back: () => modal.show(), reset
     });
   };

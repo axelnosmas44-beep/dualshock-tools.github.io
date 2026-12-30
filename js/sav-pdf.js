@@ -111,7 +111,7 @@ export async function createSavPdf(data) {
   addPage();
   field('N° DE DOSSIER', data.reference, 38, 111, 180);
   field('VENDEUR', data.agent, 236, 111, 157);
-  field('MODE DE SAISIE', data.xbox ? 'Diagnostic Xbox' : data.connected ? 'Manette USB' : 'Sans connexion', 415, 111, 142);
+  field('MODE DE SAISIE', data.diagnostic ? 'Diagnostic ' + data.diagnostic.family : data.connected ? 'Manette USB' : 'Sans connexion', 415, 111, 142);
   field('MODÈLE', data.model, 38, 154, 180);
   field('N° DE SÉRIE', data.serial, 236, 154, 157);
   field('BATTERIE', data.battery, 415, 154, 142);
@@ -155,8 +155,8 @@ export async function createSavPdf(data) {
     text(status, x + 246, top + 15, 9, bold, color, 91, true);
   });
   box(margin, 492, width);
-  if (data.xbox) {
-    data.xbox.forEach((line, i) => text(line, margin, 510 + i * 15, 10, i ? regular : bold, ink, width));
+  if (data.diagnostic) {
+    data.diagnostic.measures.forEach((line, i) => text(line, margin, 510 + i * 15, 10, i ? regular : bold, ink, width));
   } else {
     text('Position des sticks', margin, 510, 10, bold);
     text(data.positions || 'Non relevée', 557, 510, 10, bold, ink, 365, true);

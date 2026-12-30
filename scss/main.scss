@@ -290,3 +290,10 @@ dl.row {
   }
   @media(max-width: 500px) { .xb-card { padding: .65rem; } .modal-body { font-size: .78rem; padding: .6rem; } }
 }
+
+#xbModal #xbPs3Art {
+  width: 100%;
+  .seen { fill: #a4d5ff !important; }
+  .active-key { fill: #58adff !important; }
+}
+#xbModal #xbKeys span:nth-child(17) { grid-column: 1 / -1; }
