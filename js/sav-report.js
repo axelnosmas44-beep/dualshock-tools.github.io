@@ -1,4 +1,5 @@
 import { createSavPdf } from './sav-pdf.js';
+import { encodeProduct, previewProduct } from './sav-barcode.js';
 
 const checks = {
   usb: 'Connecteur USB', buttons: 'Boutons', trackpad: 'Pavé tactile',
@@ -61,7 +62,9 @@ function updateFailures() {
 }
 
 function resetDraft() {
-  for (const id of ['Case', 'Agent', 'Issue', 'Notes']) el(id).value = '';
+  for (const id of ['Product', 'Case', 'Agent', 'Issue', 'Notes']) el(id).value = '';
+  el('Format').selectedIndex = 0;
+  updateProduct();
   el('Model').value = device?.name || '';
   el('Model').readOnly = !!device;
   el('Serial').value = device?.serial || '';
@@ -126,14 +129,41 @@ function capture() {
   el('Positions').textContent = positions;
 }
 
+function updateProduct() {
+  const digits = value('Product');
+  const format = value('Format');
+  const product = encodeProduct(digits, format);
+  const invalid = !!digits && !product;
+  const hint = el('ProductHint');
+  hint.className = 'small ' + (invalid ? 'text-danger' : product ? 'text-success' : 'text-body-secondary');
+  hint.textContent = !digits ? 'Sans référence, le PDF sera créé sans code-barres.'
+    : product ? 'Référence à imprimer  ·  ' + digits
+    : format === 'ITF' ? 'Scannez les 12 chiffres de l’étiquette ou choisissez Code 128.'
+    : 'La référence doit contenir de 1 à 24 chiffres.';
+  el('Product').setAttribute('aria-invalid', String(invalid));
+  el('Product').classList.toggle('is-invalid', invalid);
+  previewProduct(el('Preview'), product);
+  return product;
+}
+
+function focusProduct() {
+  el('Product').focus();
+  el('Product').select();
+}
+
 async function download() {
+  const product = updateProduct();
+  if (value('Product') && !product) {
+    focusProduct();
+    return;
+  }
   el('Download').disabled = true;
   el('Error').textContent = '';
   try {
     const date = new Date();
     const reference = value('Case');
     const pdf = await createSavPdf({
-      date, reference, store: value('Store'), agent: value('Agent'),
+      date, reference, product, store: value('Store'), agent: value('Agent'),
       model: value('Model'), serial: value('Serial'), battery: battery(),
       connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
       decision: value('Decision'), action: value('Action'),
@@ -172,6 +202,19 @@ export function initSavReport() {
     updateFailures();
   };
   el('Keys').onchange = updateFailures;
+  el('Product').oninput = el('Format').onchange = updateProduct;
+  el('Product').onkeydown = event => {
+    // A keyboard scanner often sends Enter after the digits.
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      updateProduct();
+      el('Product').select();
+    }
+  };
+  el('Modal').addEventListener('shown.bs.modal', () => {
+    updateProduct();
+    focusProduct();
+  });
   el('Modal').addEventListener('show.bs.modal', () => {
     el('Modal').querySelector('.modal-body').scrollTop = 0;
   });
@@ -186,5 +229,6 @@ export function initSavReport() {
     }
     resetDraft();
     showReport();
+    focusProduct();
   };
 }

@@ -58,6 +58,7 @@
     "author": "",
     "license": "MIT",
     "dependencies": {
+        "jsbarcode": "3.12.3",
         "pdf-lib": "1.17.1"
     }
 }

@@ -8,6 +8,26 @@
       <div class="modal-body">
         <p class="small text-body-secondary" id="savSource"></p>
         <div class="row g-2">
+          <div class="col-12">
+            <div class="border rounded p-2">
+              <div class="row g-2 align-items-end">
+                <div class="col-sm-7">
+                  <label for="savProduct">Code-barres produit <span class="small text-body-secondary">(facultatif)</span></label>
+                  <input class="form-control font-monospace" id="savProduct" type="text" inputmode="numeric" placeholder="Scannez l’étiquette ou saisissez les chiffres" autocomplete="off" spellcheck="false" aria-describedby="savProductHint">
+                </div>
+                <label class="col-sm-5">Format
+                  <select class="form-select" id="savFormat">
+                    <option value="ITF">Easy Cash · ITF 12 chiffres</option>
+                    <option value="CODE128">Code 128 · 1 à 24 chiffres</option>
+                  </select>
+                </label>
+              </div>
+              <div class="d-flex flex-wrap gap-2 align-items-center mt-1">
+                <canvas hidden id="savPreview" style="width: 210px; height: 40px; max-width: 100%" aria-hidden="true"></canvas>
+                <span class="small" id="savProductHint" role="status"></span>
+              </div>
+            </div>
+          </div>
           <label class="col-sm-4">Magasin<input class="form-control" id="savStore" maxlength="42" value="Easy Cash Savenay" autocomplete="off"></label>
           <label class="col-sm-4">N° de dossier SAV<input class="form-control" id="savCase" maxlength="32" autocomplete="off"></label>
           <label class="col-sm-4">Vendeur / initiales<input class="form-control" id="savAgent" maxlength="32" autocomplete="off"></label>

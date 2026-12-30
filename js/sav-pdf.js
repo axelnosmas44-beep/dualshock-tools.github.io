@@ -74,6 +74,19 @@ export async function createSavPdf(data) {
   doc.setTitle('Rapport SAV • Manette');
   const isSavenay = data.store?.toLowerCase().replace(/\s+/g, '') === 'easycashsavenay';
   const logo = isSavenay ? await doc.embedPng(savenayLogo) : null;
+  function drawProduct({ digits, bars, modules }) {
+    // Reserve blank space on both sides, including for the longest Code 128.
+    const center = 471;
+    // 0.96 pt gives long codes two pixels per module even at 150 dpi.
+    const unit = modules <= 117 ? 1.25 : 0.96;
+    const start = center - modules * unit / 2;
+    const black = rgb(0, 0, 0);
+    for (const [offset, span] of bars) {
+      box(start + offset * unit, 22, span * unit, 38, black);
+    }
+    const labelWidth = bold.widthOfTextAtSize(digits, 10);
+    text(digits, center - labelWidth / 2, 73, 10, bold, black);
+  }
   function addPage() {
     page = doc.addPage([595, height]);
     if (logo) {
@@ -82,9 +95,15 @@ export async function createSavPdf(data) {
     } else {
       text(data.store || 'Service après-vente', margin, 54, 12, bold, red, 143);
     }
-    text('Rapport SAV  /  Manette', 201, 56, 19, bold, ink, 226);
-    text('ÉDITÉ LE', 557, 42, 8, bold, muted, 118, true);
-    text(date, 557, 59, 11, bold, ink, 118, true);
+    if (data.product) {
+      text('Rapport SAV  /  Manette', 199, 46, 16, bold, ink, 174);
+      text('Édité le ' + date, 199, 64, 10, regular, muted, 174);
+      drawProduct(data.product);
+    } else {
+      text('Rapport SAV  /  Manette', 201, 56, 19, bold, ink, 226);
+      text('ÉDITÉ LE', 557, 42, 8, bold, muted, 118, true);
+      text(date, 557, 59, 11, bold, ink, 118, true);
+    }
     box(margin, 88, width);
     box(margin, 793, width);
     text('Dossier  ' + (data.reference || 'non renseigné'), margin, 811, 9, bold, ink, 300);
