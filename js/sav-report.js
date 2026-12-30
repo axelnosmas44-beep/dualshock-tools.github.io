@@ -28,7 +28,7 @@ const keyNames = {
 };
 
 function buildKeyPicker(importKeys = false) {
-  const presses = diagnostic?.measured ? diagnostic.presses : device?.manager.quickTestPresses;
+  const presses = diagnostic?.family === 'Xbox' ? null : diagnostic?.measured ? diagnostic.presses : device?.manager.quickTestPresses;
   const previous = diagnostic ? Array.from(el('Keys').querySelectorAll(':checked'), node => node.value) : [];
   const ds4 = device?.model === 'DS4';
   el('Keys').replaceChildren();
@@ -131,6 +131,11 @@ export function openPadReport(data) {
   if (!previous || previous.model !== data.model) el('Model').value = data.model;
   for (const [key, result] of Object.entries(data.results)) {
     if (!manualChecks.has(key)) el(key).selectedIndex = result === true ? 1 : result === false ? 2 : 0;
+  }
+  if (data.family === 'Xbox') {
+    const standard = data.model === 'Xbox Series X|S';
+    el('imu').disabled = standard;
+    if (standard || !manualChecks.has('imu')) el('imu').selectedIndex = standard ? 3 : 0;
   }
   if (data.sixaxis && !manualChecks.has('haptic')) el('haptic').selectedIndex = 3;
   buildKeyPicker(true);

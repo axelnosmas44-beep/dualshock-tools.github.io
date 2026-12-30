@@ -50,13 +50,13 @@ export function initPadTests() {
     family = ps3 ? 'PS3' : 'Xbox';
     names = ps3 ? ps3Names : xboxNames;
     el('Keys').replaceChildren();
-    keys = names.map(() => el('Keys').appendChild(document.createElement('span')));
+    keys = ps3 ? names.map(() => el('Keys').appendChild(document.createElement('span'))) : [];
     shapes = (ps3 ? [...artIds, 'ps'] : artIds).map(art);
     el('Ps3').hidden = el('Ps3Art').hidden = !ps3;
     el('XboxArt').hidden = ps3;
     el('Title').textContent = 'Diagnostic ' + family;
     el('Legend').textContent = ps3 ? 'L3 et R3 = clics des sticks. La touche PS peut être interceptée par Windows.'
-      : 'Nombre d’appuis par touche. LS et RS = clics des sticks. Xbox et Partager sont hors test.';
+      : 'Les touches s’allument à chaque appui. Cliquez sur les sticks pour tester LS et RS.';
     el('Guide').textContent = 'Testez chaque touche. Pressez ' + names[6] + ' et ' + names[7] + ' à fond puis relâchez.';
     const models = ps3 ? ['PS3 · DualShock 3', 'PS3 · SIXAXIS', 'PS3 · Compatible'] : xboxModels;
     el('Model').replaceChildren(...models.map(label => new Option(label)));
@@ -180,11 +180,12 @@ export function initPadTests() {
   }
   function render(pad) {
     const { sticks, buttons } = run;
-    el('Count').textContent = buttons.filter(b => b.presses).length + ' / ' + names.length + ' détectés';
+    if (!ps3) art('guide').classList.toggle('active-key', !!pad?.buttons[16]?.pressed);
+    if (ps3) el('Count').textContent = buttons.filter(b => b.presses).length + ' / ' + names.length + ' détectés';
     buttons.forEach((b, i) => {
-      keys[i].textContent = names[i] + ' · ' + b.presses;
-      keys[i].classList.toggle('rapid', b.rapid);
-      for (const node of [keys[i], shapes[i]]) {
+      if (ps3) keys[i].textContent = names[i] + ' · ' + b.presses;
+      if (ps3) keys[i].classList.toggle('rapid', b.rapid);
+      for (const node of (ps3 ? [keys[i], shapes[i]] : [shapes[i]])) {
         node.classList.toggle('active-key', b.down);
         node.classList.toggle('seen', !!b.presses);
       }
@@ -237,7 +238,7 @@ export function initPadTests() {
     if (sampling) sample(time);
     if (!ps3) dashboard.guided.sample(time, pad);
     lastTime = time;
-    const state = pad.axes.slice(0,4).join() + '/' + pad.buttons.slice(0,names.length).map(b => b.value + Number(b.pressed)).join();
+    const state = pad.axes.slice(0,4).join() + '/' + pad.buttons.slice(0,17).map(b => b.value + Number(b.pressed)).join();
     if (state !== rendered) {
       render(pad);
       rendered = state;

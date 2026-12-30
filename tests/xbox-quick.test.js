@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { playTriggers, supportsImpulse } from '../js/xbox-peripherals.js';
 import { newRun, reportData } from '../js/xbox-analysis.js';
 import { applyQuickResults, freshPresses, observeButton, ready } from '../js/xbox-quick-test.js';
 
@@ -57,7 +58,7 @@ test('report only names confirmed faults and leaves incomplete groups unknown', 
   const data = applyQuickResults(reportData(newRun()), state);
   assert.deepEqual(data.failedKeys, ['RB']);
   assert.deepEqual(data.results, { usb:true, headphone:true, haptic:null, buttons:null, dpad:null,
-    shoulders:false, system:true, clicks:null, lt:null, rt:null, left:null, right:false });
+    impulse:null, lights:null, microphone:null, shoulders:false, system:true, clicks:null, lt:null, rt:null, left:null, right:false });
 });
 
 test('skipping clears live estimates and never reports a failure', () => {
@@ -71,4 +72,36 @@ test('skipping clears live estimates and never reports a failure', () => {
   assert.deepEqual(skipped.failedKeys, []);
   assert.ok(Object.values(skipped.results).every(r => r === null));
   assert.equal(data.results.buttons, true);
+});
+
+test('only drive the advertised trigger motors and stop after cancellation or preemption', async () => {
+  const calls = [];
+  const actuator = { effects:['dual-rumble'], async playEffect(type, settings) {
+    calls.push([type, settings.leftTrigger, settings.rightTrigger]);
+    return 'complete';
+  } };
+  const pad = { vibrationActuator:actuator };
+  assert.equal(supportsImpulse(pad), false);
+  assert.equal(await playTriggers(pad, () => true), false);
+  assert.deepEqual(calls, []);
+  actuator.effects.push('trigger-rumble');
+  assert.equal(await playTriggers(pad, () => true), true);
+  assert.deepEqual(calls, [['trigger-rumble',.7,0],['trigger-rumble',0,.7]]);
+  assert.equal(await playTriggers(pad, () => calls.length < 3), false);
+  assert.equal(calls.length, 3);
+  actuator.playEffect = async () => 'preempted';
+  assert.equal(await playTriggers(pad, () => true), false);
+  actuator.playEffect = async () => { throw new Error('device lost'); };
+  assert.equal(await playTriggers(pad, () => true), false);
+});
+
+test('headset mic, light and impulse triggers remain separate from the grip motors', () => {
+  const state = { started:true, keys:freshPresses(), faults:{buttons:[],sticks:[]},
+    outcomes:{ haptic:'pass', impulse:'fail', lights:'pass', headphone:'skip', microphone:'fail' } };
+  const {results} = applyQuickResults(reportData(newRun()), state);
+  assert.equal(results.haptic, true);
+  assert.equal(results.impulse, false);
+  assert.equal(results.lights, true);
+  assert.equal(results.headphone, null);
+  assert.equal(results.microphone, false);
 });

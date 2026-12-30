@@ -25,18 +25,17 @@
                 <div class="row align-items-center g-2">
                   <label for="xbPad" class="col-sm-4">Manette</label><div class="col-sm-8" data-control="Pad"></div>
                   <label for="xbModel" class="col-sm-4">Modèle</label><div class="col-sm-8" data-control="Model"></div>
-                  <div class="col-5">Commandes</div><div class="col-7 text-end font-monospace" data-control="Count"></div>
                 </div>
                 <div data-control="Triggers" class="mt-2 small"></div>
               </div>
             </div>
-            <div class="d-flex justify-content-end my-3">
+            <div class="d-flex justify-content-between align-items-center gap-2 my-3">
+              <strong class="small text-body-secondary">Schéma Xbox Series X|S</strong>
               <button id="xbQuick" class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#xbQuickModal"><i class="fas fa-vial me-2"></i>Test rapide</button>
             </div>
             <div data-control="XboxArt" class="text-center mx-3" aria-hidden="true"></div>
-            <div data-control="Keys" class="mt-2"></div>
             <div data-control="Rapid" class="small mt-1 text-warning-emphasis"></div>
-            <div data-control="Legend" class="small text-body-secondary"></div>
+            <div data-control="Legend" class="small text-body-secondary text-center mt-2"></div>
           </div>
           <div class="col-md-6">
             <div class="vstack gap-2 p-2">
@@ -89,7 +88,8 @@
             <p>Le mode <b>Normal</b> affiche la position des sticks. Le <b>Zoom ×10</b> amplifie les petits déplacements autour du centre. Les valeurs mesurées restent les mêmes.</p>
             <p>Choisissez <b>Vérifier la circularité</b> et faites deux tours lents en butée. La couleur indique l’écart au cercle idéal. Posez la manette et mesurez la dérive au repos.</p>
             <div data-control="Thresholds"></div>
-            <p class="mt-3">Vérifiez les butées des gâchettes sur les modèles Elite. Si les vibrations sont indisponibles, laissez « Non testé ». Le bouton Xbox, le partage et les palettes ne sont pas évalués séparément.</p>
+            <p class="mt-3">Vérifiez les butées des gâchettes sur les modèles Elite. Si les vibrations sont indisponibles, laissez « Non testé ». Le système peut intercepter les boutons Xbox et Partager. Les palettes ne sont pas évaluées séparément.</p>
+            <p>La manette Xbox Series standard ne comporte ni gyroscope, ni pavé tactile, ni gâchettes adaptatives, ni micro ou haut-parleur intégrés. Les tests audio concernent le casque branché à la manette. Les vibrations LT et RT dépendent du pilote et du navigateur.</p>
             <p class="mb-0">Ce diagnostic ne modifie aucun réglage de la manette. Le navigateur ne fournit pas son numéro de série ni son niveau de batterie. Confirmez les anomalies dans le rapport avant d’enregistrer le PDF.</p>
           </div>
         </div>
@@ -100,7 +100,7 @@
           <div class="card-body">
             <p id="xbRawAxes" class="font-monospace text-break"></p>
             <table class="table table-sm table-striped align-middle mb-0">
-              <thead><tr><th>Commande</th><th>Valeur</th><th>Maximum</th><th>Appuis</th></tr></thead>
+              <thead><tr><th>Commande</th><th>Valeur</th><th>Maximum</th></tr></thead>
               <tbody id="xbRawButtons"></tbody>
             </table>
           </div>
@@ -135,15 +135,11 @@
           <div class="accordion-item" data-id="buttons">
             <div class="accordion-collapse" id="xbButtonsStep">
               <div class="accordion-body">
-                <p class="mb-2">Appuyez puis relâchez chaque commande jusqu’à ce qu’elle devienne verte. Enfoncez LT et RT à fond.</p>
-                <div class="row align-items-center g-2">
-                  <div class="col-md-6" data-control="XboxArt"></div>
-                  <div class="col-md-6">
-                    <div class="d-flex justify-content-between small mb-2"><strong id="xbProgress"></strong><span>Appuis / objectif</span></div>
-                    <div id="xbTargets"></div>
-                  </div>
-                </div>
+                <p class="mb-2"><strong>Appuyez puis relâchez chaque touche jusqu’au vert.</strong> Enfoncez LT et RT à fond. Cliquez aussi sur les deux sticks.</p>
+                <div data-control="XboxArt" class="mx-auto mb-2"></div>
+                <div class="small text-center mb-1" role="status" id="xbProgress"></div>
                 <div data-control="Triggers" class="mt-1 small"></div>
+                <div class="small text-body-secondary mt-2">Appui long (0,4 s) · X pour valider, A pour signaler un défaut, B pour passer, Y pour revenir.</div>
                 <div id="xbButtonHint" class="small text-warning-emphasis"></div>
               </div>
             </div>
@@ -156,6 +152,20 @@
               </div>
             </div>
           </div>
+          <div class="accordion-item">
+            <div class="d-flex align-items-center gap-3 px-3 py-2 text-body-secondary">
+              <i class="fas fa-compass"></i><span class="flex-grow-1">Gyroscope</span><span class="badge text-bg-secondary" id="xbGyro"></span>
+            </div>
+            <p class="small text-body-secondary px-3 mb-2" id="xbGyroInfo"></p>
+          </div>
+          <div class="accordion-item" data-id="impulse">
+            <div class="accordion-collapse" id="xbImpulseStep">
+              <div class="accordion-body">
+                <p>Posez les index sur LT et RT. Vérifiez la vibration de la gâchette gauche, puis celle de droite.</p>
+                <div id="xbImpulseHint" class="small" role="status"></div>
+              </div>
+            </div>
+          </div>
           <div class="accordion-item" data-id="haptic">
             <div class="accordion-collapse" id="xbVibrationStep">
               <div class="accordion-body">
@@ -164,11 +174,30 @@
               </div>
             </div>
           </div>
+          <div class="accordion-item" data-id="lights">
+            <div class="accordion-collapse" id="xbLightsStep">
+              <div class="accordion-body">
+                <p>Vérifiez sur la manette que le logo Xbox est éclairé et reste stable une fois la connexion établie.</p>
+                <div class="small text-body-secondary">Contrôle visuel. Si le voyant a été désactivé dans les réglages, vérifiez sa configuration avant de conclure.</div>
+              </div>
+            </div>
+          </div>
           <div class="accordion-item" data-id="headphone">
             <div class="accordion-collapse" id="xbHeadphoneStep">
               <div class="accordion-body">
-                <p>Branchez un casque sur la manette. Sélectionnez sa sortie audio dans Windows et vérifiez le son des deux côtés avec une source connue.</p>
-                <div class="small text-body-secondary">Contrôle manuel. Si le modèle n’a pas de prise ou si le PC ne propose pas cette sortie, passez cette étape.</div>
+                <p>Branchez un casque à la manette. Dans Windows, choisissez le casque de la manette comme sortie par défaut et baissez le volume. Écoutez les deux côtés.</p>
+                <button type="button" class="btn btn-primary btn-sm" id="xbTone"><i class="fas fa-volume-up me-2"></i>Tester le son gauche / droit</button>
+                <div class="small text-body-secondary mt-2" id="xbToneHint" role="status">Le son passe par la sortie du PC. Si la sortie de la manette manque, passez cette étape.</div>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item" data-id="microphone">
+            <div class="accordion-collapse" id="xbMicStep">
+              <div class="accordion-body">
+                <p>Sélectionnez le micro du casque branché à la manette comme entrée par défaut dans Windows. Lancez le test et parlez. Vérifiez le nom du micro et le niveau.</p>
+                <button type="button" class="btn btn-primary btn-sm" id="xbMic"><i class="fas fa-microphone me-2"></i>Tester le micro pendant 8 s</button>
+                <meter min="0" max="1" value="0" id="xbLevel" class="d-block w-100 mt-2" aria-label="Niveau du microphone"></meter>
+                <div class="small text-body-secondary" id="xbMicHint" role="status">Aucun enregistrement. Si le micro du casque est indisponible, passez cette étape.</div>
               </div>
             </div>
           </div>

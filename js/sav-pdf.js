@@ -146,13 +146,14 @@ export async function createSavPdf(data) {
   section('02', 'Contrôles en magasin', 348);
   text(tested + (tested === 1 ? ' réalisé' : ' réalisés') + '   /   ' + failures + ' en défaut', 557, 348, 10, bold,
     failures ? red : muted, 245, true);
+  const rowHeight = Math.min(22, 132 / Math.ceil(data.rows.length / 2));
   data.rows.forEach(([name, status], i) => {
-    const top = 359 + Math.floor(i / 2) * 22;
+    const top = 359 + Math.floor(i / 2) * rowHeight;
     const x = margin + (i % 2) * 266;
-    if (i % 4 < 2) box(x, top, 253, 22, pale);
-    text(name, x + 7, top + 15, 10, regular, ink, 140);
+    if (i % 4 < 2) box(x, top, 253, rowHeight, pale);
+    text(name, x + 7, top + rowHeight / 2 + 3.5, 10, regular, ink, 140);
     const color = status === 'Défaut' ? red : status === 'Conforme' ? green : muted;
-    text(status, x + 246, top + 15, 9, bold, color, 91, true);
+    text(status, x + 246, top + rowHeight / 2 + 3.5, 9, bold, color, 91, true);
   });
   box(margin, 492, width);
   if (data.diagnostic) {

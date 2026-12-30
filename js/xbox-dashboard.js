@@ -29,7 +29,7 @@ export function createXboxDashboard(refresh) {
   const rows = names.map(name => {
     const row = el('RawButtons').insertRow();
     row.insertCell().textContent = name;
-    return [row.insertCell(),row.insertCell(),row.insertCell()];
+    return [row.insertCell(),row.insertCell()];
   });
   const canvas = el('Dials');
   const ctx = canvas.getContext('2d');
@@ -66,11 +66,10 @@ export function createXboxDashboard(refresh) {
     el('RawAxes').textContent = ['LX','LY','RX','RY'].map((name,i) =>
       name + '  ' + (pad ? signed(pad.axes[i],4) : '—')).join('   /   ');
     run.buttons.forEach((button,i) => {
-      const [value, peak, count] = rows[i];
+      const [value, peak] = rows[i];
       value.textContent = pad ? pad.buttons[i].value.toFixed(3) : '—';
       peak.textContent = button.peak.toFixed(3);
-      count.textContent = button.presses;
-      count.parentNode.classList.toggle('table-primary',button.down);
+      value.parentNode.classList.toggle('table-primary',button.down);
     });
   }
   const summary = guided.sync;

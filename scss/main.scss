@@ -301,11 +301,6 @@ dl.row {
 #xbDashboard, #xbQuickModal {
   #xbTriggers progress { width: 100%; display: block; height: .75rem; accent-color: var(--bs-primary); }
   #xbTriggers > div { min-width: 0; width: 50%; }
-  #xbKeys { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .35rem; }
-  #xbKeys span { background: var(--bs-tertiary-bg); border-radius: .25rem; padding: .25rem .1rem; text-align:center; font-size:.875rem; }
-  #xbKeys .seen { background-color: #7ecbff; color: #0b3050; }
-  #xbKeys .active-key { background-color: #1a237e; color: #fff; }
-  #xbKeys .rapid { outline: 2px solid #e6a233; }
   #xbDials { max-width: 100%; height: auto; }
   #xbDialCard pre { font-size: .9rem; margin-bottom: .65rem; }
   #xbDialCard [id^="xbStats"] { white-space: pre-line; font-variant-numeric: tabular-nums; }
@@ -315,48 +310,23 @@ dl.row {
   @media(max-width: 460px) {
     .container { padding: 0; --bs-gutter-x: 1rem; }
     #xbMain > .row { --bs-gutter-x: 1rem; }
-    #xbDialCard label, #xbKeys span { font-size: .78rem; }
+    #xbDialCard label { font-size: .78rem; }
     .nav-link { padding-inline: .5rem; }
     #xbReport, #xbDisconnect { font-size: .87rem; }
   }
 }
 
 #xbXboxArt {
-  --xb-line: #258fcb;
-  --xb-outline: #73c2f6;
-  --xb-face: #fff;
-  --xb-edge: #ecf7ff;
-  --xb-side: #d3ecfc;
-  --xb-ink: #125588;
   max-width: 448px;
   margin: 0 auto;
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .xb-controls { color: var(--xb-line); stroke: var(--xb-line); stroke-width: 6; }
-  .xb-key { fill: var(--xb-face); }
-  .xb-key.seen { fill: #7ecbff; }
-  .xb-type {
-    font-family: system-ui, sans-serif;
-    font-weight: 750;
-    text-anchor: middle;
-    dominant-baseline: central;
-    fill: var(--xb-ink);
-    stroke: var(--xb-face);
-    paint-order: stroke;
-    stroke-width: 4;
-  }
-  .xb-symbol { stroke: var(--xb-ink); stroke-width: 5; }
-  .xb-key.active-key { fill: #1a237e; stroke: #249ee9; }
-  .xb-controls:has(.active-key) .xb-symbol { stroke: #279cda; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 6px #0002); }
+  .xb-key { fill: url(#xb-keyface); transition: fill .1s, stroke .1s; }
+  .xb-stick { fill: url(#xb-cap); }
+  .xb-facet { fill: #48494c; }
+  .xb-key.seen { stroke: #52baf5; stroke-width: 5; }
+  .xb-key.active-key { fill: #147cdc; stroke: #92edff; stroke-width: 6; }
+  #xb-guide.active-key { fill: #63cbff; }
 }
-[data-bs-theme="dark"] #xbXboxArt {
-  --xb-face: #273643;
-  --xb-side: #101f30;
-  --xb-edge: #1d2c3c;
-  --xb-line: #56b5eb;
-  --xb-outline: #7ecbff;
-  --xb-ink: #d2efff;
-}
-
 #xbQuickModal {
   .accordion-button { padding: .8rem 1rem; gap: .75rem; }
   .accordion-button > i { width: 1.3rem; text-align:center; }
@@ -366,20 +336,19 @@ dl.row {
   .accordion-item[data-state="fail"] .accordion-button { background: var(--bs-danger-bg-subtle); color:var(--bs-danger-text-emphasis); }
   .accordion-item[data-state="skip"] .accordion-button { background: var(--bs-tertiary-bg); }
   #xbXboxArt {
-    width: 100%; max-width: 345px;
-    .xb-type { fill: #092e51; stroke: white; }
-    .xb-key { fill: #ffac26; }
+    width: 80%; max-width: 400px;
+    .xb-letter { fill: white; stroke-width: 4; }
+    .xb-key { fill: orange; stroke: #16191c; stroke-width: 3; }
     .xb-key[data-stage="1"] { fill: #a5c9fc; }
     .xb-key[data-stage="2"] { fill: #287ffa; }
-    .xb-key[data-stage="done"] { fill: #28c56c; }
-    .xb-key.active-key { fill: #1a237e; }
+    .xb-key[data-stage="done"] { fill: #16c016; }
+    .xb-key.active-key { fill: #000078; stroke: white; }
+    .xb-key.rapid { fill: #d33b33; }
   }
-  #xbTargets { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .32rem; }
-  #xbTargets span { text-align:center; color:#684004; background:#ffedd2; font-size:.8rem; padding:.23rem .1rem; border-radius:.3rem; }
-  #xbTargets [data-stage="1"], #xbTargets [data-stage="2"] { color:#143f77; background:#d8eaff; }
-  #xbTargets [data-stage="done"] { color:#0a5530; background:#cbf3db; }
-  #xbTargets .active-key { background:#1a237e; color:white; }
-  #xbTargets .rapid { outline:2px solid #df6720; }
+  #xbProgress:empty, #xbButtonHint:empty { display: none; }
+  @media(max-height: 850px) and (min-width: 600px) {
+    #xbXboxArt { max-width: min(400px, 42vh); }
+  }
   #xbQuickSummary { font-variant-numeric: tabular-nums; }
   #xbQuickHint { padding: .7rem .95rem; }
   #xbQuickHint kbd { display:inline-block; text-align:center; min-width:1.55rem; background-color:#114965; color:white; border-radius:1rem; font-weight:bold; }
@@ -388,7 +357,7 @@ dl.row {
   @media(max-width: 500px) {
     .modal-body, .accordion-body { padding:.65rem; }
     .accordion-button { padding:.8rem .55rem; gap:.35rem; font-size:.92rem; }
-    #xbTargets span { font-size:.72rem; }
+    #xbXboxArt { width: 98%; }
     .modal-footer .btn { font-size:.85rem; }
   }
 }

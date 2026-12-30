@@ -9,7 +9,8 @@ export const groups = {
 export const xboxChecks = {
   buttons: 'Boutons A, B, X, Y', dpad: 'Croix directionnelle', shoulders: 'Boutons LB / RB',
   system: 'Vue / Menu', clicks: 'Clics LS / RS', haptic: 'Vibrations', lt: 'Gâchette LT',
-  rt: 'Gâchette RT', left: 'Stick gauche', right: 'Stick droit', usb: 'Connecteur USB', headphone: 'Prise casque'
+  rt: 'Gâchette RT', left: 'Stick gauche', right: 'Stick droit', usb: 'Connecteur USB', headphone: 'Prise casque',
+  impulse: 'Vibrations LT / RT', lights: 'Voyant Xbox', microphone: 'Micro du casque', imu: 'Gyroscope'
 };
 export const pct = n => n == null ? '—' : (n * 100).toFixed(1).replace('.', ',') + ' %';
 export const compatible = pad => pad?.connected && pad.mapping === 'standard' &&
