@@ -55,6 +55,10 @@ export class QuickTestModal {
     this._boundAccordionShown = (event) => this._handleAccordionShown(event);
     this._boundAccordionHidden = (event) => this._handleAccordionHidden(event);
     this._boundModalHidden = () => {
+      // Keep just the last run on this connection, never in persistent storage.
+      this.controller.quickTestResults = Object.fromEntries(this.controller.getSupportedQuickTests().map(id => [
+        id, this.state.skippedTests.includes(id) ? null : this.state[id]
+      ]));
       // Clean up any active tests BEFORE destroying the instance
       TEST_SEQUENCE.forEach(testType => this.tests[testType].stop?.());
 

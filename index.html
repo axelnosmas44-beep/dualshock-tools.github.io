@@ -107,6 +107,7 @@
         <span class="spinner-border spinner-border-sm" style="display: none;" id="connectspinner" aria-hidden="true"></span>
         <span class="ds-i18n">Connect</span>
       </button>
+      <button type="button" class="btn btn-outline-secondary mt-2" id="savManual">Rapport SAV sans connexion</button>
       <br>
     </div>
 
@@ -119,7 +120,10 @@
           <p id="d-bat" style="text-align: right;"></p>
         </div>
       </div>
-      <button type="button" class="btn btn-outline-secondary ds-i18n" onclick="disconnect()">Disconnect</button><br>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary flex-fill" id="savOpen" disabled><i class="fas fa-file-pdf me-2" aria-hidden="true"></i>Rapport SAV (PDF)</button>
+        <button type="button" class="btn btn-outline-secondary ds-i18n" onclick="disconnect()">Disconnect</button>
+      </div><br>
     </div>
 
     <div id="mainmenu" class="container" style="display: none;">

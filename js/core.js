@@ -19,6 +19,7 @@ import { show_calibration_history_modal } from './modals/calibration-history-mod
 import { load_stats, hide_stats } from './stats-tab.js';
 import { init_live_info, start_live_info, stop_live_info } from './live-info.js';
 import { FinetuneHistory } from './finetune-history.js';
+import { initSavReport, setSavDevice } from './sav-report.js';
 import * as theme from './theme.js'
 
 // Application State - manages app-wide state and UI
@@ -116,6 +117,7 @@ function gboot() {
     });
 
     await loadAllTemplates();
+    initSavReport();
 
     initAnalyticsApi(app); // init just with gu for now
     lang_init(app, handleLanguageChange, show_welcome_modal);
@@ -351,6 +353,7 @@ async function continue_connection({data, device}) {
       }
     }
 
+    setSavDevice(controller, deviceName, serialNumber === l("error") ? null : serialNumber);
     Storage.lastConnectedController.set(lastConnectedInfo);
     updateLastConnectedInfo();
 
@@ -438,6 +441,7 @@ async function continue_connection({data, device}) {
 }
 
 async function disconnect() {
+  setSavDevice(null);
   la("disconnect");
   hide_stats();
   stop_live_info();
@@ -1119,6 +1123,7 @@ function handleControllerInput({ changes, inputConfig, touchPoints, batteryStatu
   const { buttonMap } = inputConfig;
 
   // Open Quick Test modal if options button is pressed while L1 is held down
+  if (document.getElementById("savModal").classList.contains("show")) return;
   if (changes.options && controller.button_states.l1) {
     update_ds_button_svg({ l1: false }, buttonMap); // Clear L1
     show_quick_test_modal(controller);

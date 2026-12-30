@@ -1,0 +1,52 @@
+<div class="modal fade" id="savModal" tabindex="-1" lang="fr" dir="ltr" aria-labelledby="savTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="savTitle">Rapport SAV · Manette</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-body-secondary" id="savSource"></p>
+        <div class="row g-2">
+          <label class="col-sm-4">Magasin<input class="form-control" id="savStore" maxlength="42" value="Easy Cash Savenay" autocomplete="off"></label>
+          <label class="col-sm-4">N° de dossier SAV<input class="form-control" id="savCase" maxlength="32" autocomplete="off"></label>
+          <label class="col-sm-4">Vendeur / initiales<input class="form-control" id="savAgent" maxlength="32" autocomplete="off"></label>
+          <label class="col-sm-6">Modèle<input class="form-control" id="savModel" maxlength="44" autocomplete="off"></label>
+          <label class="col-sm-6">N° de série<input class="form-control" id="savSerial" maxlength="40" placeholder="À relever sur la manette" autocomplete="off"></label>
+          <label class="col-12">Panne signalée<textarea class="form-control" id="savIssue" rows="2" maxlength="300" autocomplete="off"></textarea></label>
+        </div>
+        <h2 class="fs-6 mt-3 mb-1">Contrôles</h2>
+        <p class="small text-body-secondary mb-2" id="savHint"></p>
+        <div class="row gx-4 gy-2" id="savChecks"></div>
+        <div class="border rounded p-2 mt-3" id="savMeasure">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="small">Relâchez les deux sticks avant le relevé.</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="savRead">Relever les positions</button>
+          </div>
+          <div class="small mt-1" role="status" id="savPositions"></div>
+        </div>
+        <div class="row g-2 mt-1">
+          <label class="col-sm-6">Conclusion du vendeur
+            <select class="form-select" id="savDecision">
+              <option>Diagnostic en cours</option><option>Panne constatée</option><option>Panne non reproduite</option>
+              <option>Contrôle complémentaire requis</option><option>Fonctionnement vérifié</option>
+            </select>
+          </label>
+          <label class="col-sm-6">Suite à donner
+            <select class="form-select" id="savAction">
+              <option>À déterminer</option><option>Envoi en atelier</option><option>Réparation en magasin</option>
+              <option>Échange</option><option>Remboursement</option><option>Restitution</option><option>Voir observations</option>
+            </select>
+          </label>
+          <label class="col-12">Observations et interventions<textarea class="form-control" id="savNotes" rows="3" maxlength="600" autocomplete="off"></textarea></label>
+        </div>
+        <p class="small mt-2 mb-0 text-body-secondary">Utilisez le numéro de dossier, sans coordonnées client. Téléchargez le PDF avant de déconnecter la manette ou de fermer la page.</p>
+      </div>
+      <div class="modal-footer">
+        <span class="small text-danger" role="alert" id="savError"></span>
+        <button type="button" class="btn btn-outline-secondary me-auto" id="savClear">Nouveau dossier</button>
+        <button type="button" class="btn btn-primary" id="savDownload"><i class="fas fa-download me-2" aria-hidden="true"></i>Télécharger le PDF</button>
+      </div>
+    </div>
+  </div>
+</div>

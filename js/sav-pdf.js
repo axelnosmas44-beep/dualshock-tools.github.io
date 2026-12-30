@@ -1,0 +1,158 @@
+// Use the self-contained ES build so Rollup does not need a CommonJS plugin.
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib/dist/pdf-lib.esm.min.js';
+
+const ink = rgb(.08, .14, .21);
+const muted = rgb(.28, .34, .41);
+const red = rgb(.77, .09, .16);
+const green = rgb(.02, .38, .28);
+const pale = rgb(.94, .96, .97);
+const rule = rgb(.82, .85, .89);
+const width = 519;
+const height = 842;
+const margin = 38;
+
+export async function createSavPdf(data) {
+  const doc = await PDFDocument.create();
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const allowed = new Set(regular.getCharacterSet());
+  // Standard PDF fonts cover French, but unsupported characters must not abort export.
+  function clean(value) {
+    return Array.from(String(value || '—').normalize('NFC').replace(/\s/g, ' '),
+      c => allowed.has(c.codePointAt(0)) ? c : '?').join('');
+  }
+  let page;
+  function text(value, x, top, size = 10, font = regular, color = ink, max = width, right = false) {
+    const str = clean(value);
+    const fitted = Math.min(size, max * size / font.widthOfTextAtSize(str, size));
+    page.drawText(str, {
+      x: right ? x - font.widthOfTextAtSize(str, fitted) : x,
+      y: height - top, size: fitted, font, color
+    });
+  }
+  function box(x, top, w, h = 1, color = rule) {
+    page.drawRectangle({ x, y: height - top - h, width: w, height: h, color });
+  }
+  function field(label, value, x, top, w) {
+    text(label, x, top, 8, bold, muted, w);
+    text(value, x, top + 18, 11, bold, ink, w);
+  }
+  function section(n, title, top) {
+    text(n, margin, top, 10, bold, red);
+    text(title, 62, top, 13, bold);
+  }
+  function wrap(value) {
+    const lines = [];
+    for (const paragraph of (value || 'Non renseigné').split('\n')) {
+      if (!paragraph.trim()) {
+        lines.push('');
+        continue;
+      }
+      let line = '';
+      for (const word of clean(paragraph).trim().split(/ +/)) {
+        const candidate = line ? line + ' ' + word : word;
+        if (regular.widthOfTextAtSize(candidate, 10) <= width - 8) {
+          line = candidate;
+        } else {
+          if (line) lines.push(line);
+          line = '';
+          for (const char of word) {
+            if (regular.widthOfTextAtSize(line + char, 10) > width - 8) {
+              lines.push(line);
+              line = '';
+            }
+            line += char;
+          }
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+  const date = data.date.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  doc.setTitle('Rapport SAV • Manette');
+  function addPage() {
+    page = doc.addPage([595, height]);
+    box(margin, 32, 4, 39, red);
+    text(data.store || 'Service après-vente', 54, 42, 11, bold, red, 300);
+    text('Rapport SAV  /  Manette', 54, 68, 23, bold);
+    text('ÉDITÉ LE', 557, 43, 8, bold, muted, 175, true);
+    text(date, 557, 62, 11, bold, ink, 175, true);
+    box(margin, 88, width);
+    box(margin, 793, width);
+    text('Dossier  ' + (data.reference || 'non renseigné'), margin, 811, 9, bold, ink, 300);
+  }
+  addPage();
+  field('N° DE DOSSIER', data.reference, 38, 111, 180);
+  field('VENDEUR', data.agent, 236, 111, 157);
+  field('MODE DE SAISIE', data.connected ? 'Manette USB' : 'Sans connexion', 415, 111, 142);
+  field('MODÈLE', data.model, 38, 154, 180);
+  field('N° DE SÉRIE', data.serial, 236, 154, 157);
+  field('BATTERIE', data.battery, 415, 154, 142);
+  box(margin, 191, width);
+  const extra = [];
+  function paragraph(title, value, top, limit) {
+    const lines = wrap(value);
+    if (lines.length > limit) {
+      extra.push([title, lines.splice(limit - 1)]);
+      lines.push('Suite en annexe');
+    }
+    lines.forEach((line, i) => {
+      if (line) text(line, margin, top + i * 14, 10, regular, value ? ink : muted);
+    });
+  }
+  section('01', 'Panne signalée', 217);
+  paragraph('Panne signalée', data.issue, 238, 4);
+  section('02', 'Contrôles en magasin', 309);
+  const count = status => data.rows.filter(row => row[1] === status).length;
+  const failures = count('Défaut');
+  const tested = count('Conforme') + failures;
+  text(tested + (tested === 1 ? ' réalisé' : ' réalisés') + '   /   ' + failures + ' en défaut', 557, 309, 10, bold,
+    failures ? red : muted, 245, true);
+  data.rows.forEach(([name, status], i) => {
+    const top = 324 + Math.floor(i / 2) * 24;
+    const x = margin + (i % 2) * 266;
+    if (i % 4 < 2) box(x, top, 253, 24, pale);
+    text(name, x + 7, top + 16, 10, regular, ink, 140);
+    const color = status === 'Défaut' ? red : status === 'Conforme' ? green : muted;
+    text(status, x + 246, top + 16, 9, bold, color, 91, true);
+  });
+  box(margin, 470, width);
+  text('Position des sticks', margin, 492, 10, bold);
+  text(data.positions || 'Non relevée', 557, 492, 10, bold, ink, 365, true);
+  text('Relevé instantané des axes. Cette mesure seule ne permet pas de confirmer une dérive.', margin, 508, 9, regular, muted);
+  section('03', 'Décision du magasin', 544);
+  box(margin, 557, width, 54, pale);
+  field('CONCLUSION', data.decision, 49, 575, 240);
+  field('SUITE À DONNER', data.action, 312, 575, 230);
+  text('Observations et interventions', margin, 635, 11, bold);
+  paragraph('Observations et interventions', data.notes, 655, 7);
+  text('Visa du vendeur', margin, 771, 9, bold, muted);
+  box(120, 772, 151);
+  text('Date de suivi', 320, 771, 9, bold, muted);
+  box(391, 772, 166);
+
+  // Keep the summary printable on one sheet, carrying long entries over in full.
+  let top = 800;
+  for (const [title, lines] of extra) {
+    while (lines.length) {
+      if (top > 724) {
+        addPage();
+        top = 120;
+      }
+      text(title + ' (suite)', margin, top, 13, bold);
+      top += 22;
+      while (lines.length && top < 778) {
+        const line = lines.shift();
+        if (line) text(line, margin, top);
+        top += 14;
+      }
+      top += 20;
+    }
+  }
+  doc.getPages().forEach((current, i) => {
+    page = current;
+    text('SAV    /    ' + (i + 1) + ' sur ' + doc.getPageCount(), 557, 811, 9, bold, muted, 150, true);
+  });
+  return doc.save();
+}
