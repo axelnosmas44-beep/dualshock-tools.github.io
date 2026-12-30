@@ -1,5 +1,6 @@
 import { draw_stick_dial } from './stick-renderer.js';
-import { names, reportData } from './xbox-analysis.js';
+import { names } from './xbox-analysis.js';
+import { createQuickTest } from './xbox-quick-test.js';
 
 const el = id => document.getElementById('xb' + id);
 const signed = (number, precision) => (number < 0 ? '' : '+') + number.toFixed(precision);
@@ -20,7 +21,8 @@ function mountControls(container) {
   };
 }
 
-export function createXboxDashboard() {
+export function createXboxDashboard(refresh) {
+  const guided = createQuickTest(refresh);
   const page = el('Dashboard');
   const quick = el('QuickModal');
   const home = ['offlinebar','missinghid','aboutdrift'].map(id => document.getElementById(id));
@@ -71,31 +73,12 @@ export function createXboxDashboard() {
       count.parentNode.classList.toggle('table-primary',button.down);
     });
   }
-  function summary() {
-    if (!snapshot || !restoreQuick) return;
-    const { run, selected, lost } = snapshot;
-    const { results, warnings } = reportData(run);
-    const count = run.buttons.filter(b => b.presses > 0).length;
-    const measured = Object.values(results).filter(r => r !== null).length;
-    const hint = lost ? 'Manette déconnectée. Les derniers résultats sont conservés.'
-      : selected ? count + ' / 16 commandes détectées. Les compteurs indiquent les appuis reçus.'
-      : 'Branchez la manette et appuyez sur A. Sélectionnez-la sur la page principale si nécessaire.';
-    if (el('QuickHint').textContent !== hint) el('QuickHint').textContent = hint;
-    const status = [
-      measured + ' / 10 contrôles renseignés.',
-      ...warnings.map(text => text + '.'),
-      run.vibration === false ? 'Défaut de vibration confirmé.' : '',
-      'Vérifiez les résultats et précisez les défauts dans le rapport SAV.'
-    ].filter(Boolean).join(' ');
-    if (el('QuickSummary').textContent !== status) el('QuickSummary').textContent = status;
-    el('QuickPdf').disabled = el('Report').disabled;
-  }
-
-  const update = (run, pad, selected, lost) => {
-    snapshot = { run, pad, selected, lost };
+  const summary = guided.sync;
+  const update = (run, pad, selected, lost, shapes) => {
+    snapshot = { run, pad, selected, lost, shapes };
+    guided.update(snapshot);
     draw();
     debug();
-    summary();
   };
   function connection(selected, lost) {
     el('Connection').textContent = !selected ? 'Diagnostic Xbox' : lost ? 'Déconnecté' : 'Connecté à';
@@ -115,9 +98,7 @@ export function createXboxDashboard() {
   }
   function reset() {
     el('Normal').checked = true;
-    if (!el('ButtonsStep').classList.contains('show')) {
-      bootstrap.Collapse.getOrCreateInstance(el('ButtonsStep'), {toggle:false}).show();
-    }
+    guided.reset();
     displayMode();
     connection(null,false);
     bootstrap.Tab.getOrCreateInstance(el('MainTab')).show();
@@ -157,15 +138,11 @@ export function createXboxDashboard() {
   quick.addEventListener('show.bs.modal', () => {
     restoreQuick = mountControls(quick);
     previousMode = document.querySelector('[name="xbMode"]:checked');
-    if (el('StickStep').classList.contains('show')) el('Circle').checked = true;
-    summary();
-    displayMode();
-  });
-  el('StickStep').addEventListener('show.bs.collapse', () => {
-    el('Circle').checked = true;
+    guided.open(snapshot, snapshot.shapes);
     displayMode();
   });
   quick.addEventListener('hidden.bs.modal', () => {
+    guided.close();
     restoreQuick();
     restoreQuick = null;
     previousMode.checked = true;
@@ -175,5 +152,5 @@ export function createXboxDashboard() {
     quick.addEventListener('hidden.bs.modal', () => el('Report').click(), {once:true});
     bootstrap.Modal.getInstance(quick).hide();
   };
-  return { open, close, reset, update, connection, summary };
+  return { open, close, reset, update, connection, summary, guided };
 }

@@ -1,113 +1,100 @@
-<svg width="100%" height="100%" viewBox="0 0 1200 860" version="1.1" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
-  <!-- Xbox Wireless Controller (Series X|S), top view. Original line art for this project, MIT. Same stroke grammar as daidr's drawings: named elements are outlines, unnamed ones are glyphs. -->
-  <rect id="xb-board" x="0" y="0" width="1200" height="860" style="fill:none;"/>
-
-  <g id="xb-l2">
-    <path id="xb-l2-impulse" d="M199,126c12,-78 60,-116 121,-118c66,-2 116,36 134,116c-30,-10 -80,-18 -128,-18c-48,0 -96,8 -127,20Z" style="fill:#c5d6d7;"/>
-    <path id="xb-l2-outline" d="M215,120c10,-64 52,-90 105,-90c58,0 102,28 120,88c-28,-8 -70,-14 -112,-14c-42,0 -84,6 -113,16Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-  <g id="xb-r2">
-    <path id="xb-r2-impulse" d="M1001,126c-12,-78 -60,-116 -121,-118c-66,-2 -116,36 -134,116c30,-10 80,-18 128,-18c48,0 96,8 127,20Z" style="fill:#c5d6d7;"/>
-    <path id="xb-r2-outline" d="M985,120c-10,-64 -52,-90 -105,-90c-58,0 -102,28 -120,88c28,-8 70,-14 112,-14c42,0 84,6 113,16Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-
-  <path id="xb-shell" fill="#e9f1f0" d="M600,116c100,-2 200,-6 310,-6c100,0 165,20 196,66c36,52 60,118 62,168c2,50 -14,92 -24,132c-15,92 -32,212 -58,302c-16,50 -78,72 -128,55c-46,-17 -62,-66 -72,-126c-12,-70 -52,-112 -122,-127c-60,-10 -122,26 -164,66c-42,-40 -104,-76 -164,-66c-70,15 -110,57 -122,127c-10,60 -26,109 -72,126c-50,17 -112,-5 -128,-55c-26,-90 -43,-210 -58,-302c-10,-40 -26,-82 -24,-132c2,-50 26,-116 62,-168c31,-46 96,-66 196,-66c110,0 210,4 310,6Z" style="fill:#e9f1f0;stroke:#233c3c;stroke-width:4px;"/>
-
-  <path id="xb-l1" d="M172,172c94,-32 250,-44 388,-46l0,48c-138,2 -282,12 -366,42c-8,-14 -16,-30 -22,-44Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <path id="xb-r1" d="M1028,172c-94,-32 -250,-44 -388,-46l0,48c138,2 282,12 366,42c8,-14 16,-30 22,-44Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <text x="330" y="150" font-family="Manrope, system-ui, sans-serif" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:#233c3c;">LB</text>
-  <text x="870" y="150" font-family="Manrope, system-ui, sans-serif" font-size="30" font-weight="700" text-anchor="middle" dominant-baseline="central" style="fill:#233c3c;">RB</text>
-
-  <!-- invisible: places the L2 / R2 readouts of the values overlay -->
-  <rect id="xb-anchor-plate" x="180" y="268" width="840" height="40" style="fill:none;"/>
-
-  <circle id="xb-xbox" cx="600" cy="214" r="58" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <g id="xb-xbox-icon">
-    <circle cx="600" cy="214" r="31" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M578,192c18,10 30,28 44,44" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M622,192c-18,10 -30,28 -44,44" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-
-  <circle id="xb-view" cx="510" cy="331" r="36" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <g id="xb-view-icon" transform="translate(24 -41)">
-    <rect x="470" y="356" width="22" height="22" rx="4" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <rect x="480" y="366" width="22" height="22" rx="4" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-  <circle id="xb-menu" cx="690" cy="331" r="36" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <g id="xb-menu-icon" transform="translate(-24 -41)">
-    <path d="M700,361l28,0" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M700,372l28,0" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M700,383l28,0" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-
-  <rect transform="translate(0 -46)" id="xb-share" x="566" y="470" width="68" height="52" rx="16" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <g transform="translate(0 -46)" id="xb-share-icon">
-    <path d="M600,482l0,24" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M591,491l9,-9l9,9" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M586,502l0,10l28,0l0,-10" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-
-  <g transform="translate(93 8)">
-  <circle id="xb-y" cx="877" cy="259" r="46" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <circle id="xb-x" cx="776" cy="360" r="46" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <circle id="xb-b" cx="978" cy="360" r="46" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <circle id="xb-a" cx="877" cy="461" r="46" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <text id="xb-y-glyph" x="877" y="259" font-family="Manrope, system-ui, sans-serif" font-size="44" font-weight="800" text-anchor="middle" dominant-baseline="central">Y</text>
-  <text id="xb-x-glyph" x="776" y="360" font-family="Manrope, system-ui, sans-serif" font-size="44" font-weight="800" text-anchor="middle" dominant-baseline="central">X</text>
-  <text id="xb-b-glyph" x="978" y="360" font-family="Manrope, system-ui, sans-serif" font-size="44" font-weight="800" text-anchor="middle" dominant-baseline="central">B</text>
-  <text id="xb-a-glyph" x="877" y="461" font-family="Manrope, system-ui, sans-serif" font-size="44" font-weight="800" text-anchor="middle" dominant-baseline="central">A</text>
-
-  </g>
-  <g transform="translate(26 -79)">
-  <circle id="xb-dpad-dish" cx="427" cy="555" r="92" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  <g id="xb-dpad-up">
-    <path id="xb-dpad-up-arm" d="M403,545l0,-57c0,-12 10,-20 24,-20c14,0 24,8 24,20l0,57Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M417,496l10,-12l10,12Z" style="fill:#233c3c;"/>
-  </g>
-  <g id="xb-dpad-down">
-    <path id="xb-dpad-down-arm" d="M403,565l0,57c0,12 10,20 24,20c14,0 24,-8 24,-20l0,-57Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M417,614l10,12l10,-12Z" style="fill:#233c3c;"/>
-  </g>
-  <g id="xb-dpad-left">
-    <path id="xb-dpad-left-arm" d="M417,531l-57,0c-12,0 -20,10 -20,24c0,14 8,24 20,24l57,0Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M368,545l-12,10l12,10Z" style="fill:#233c3c;"/>
-  </g>
-  <g id="xb-dpad-right">
-    <path id="xb-dpad-right-arm" d="M437,531l57,0c12,0 20,10 20,24c0,14 -8,24 -20,24l-57,0Z" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M486,545l12,10l-12,10Z" style="fill:#233c3c;"/>
-  </g>
-  <circle cx="427" cy="555" r="13" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-
-  </g>
-  <g id="xb-l3group" transform="translate(-48 -22)">
-    <circle id="xb-l3-border" cx="322" cy="345" r="112" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <g id="xb-l3cap">
-      <circle id="xb-l3" cx="322" cy="345" r="79" style="fill:#bdced1;stroke:#233c3c;stroke-width:4px;"/>
-      <circle cx="322" cy="345" r="50" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
+<svg viewBox="0 0 1200 822" xmlns="http://www.w3.org/2000/svg" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="xb-case" x2="0" y2="1">
+      <stop stop-color="var(--xb-face)"/><stop offset="1" stop-color="var(--xb-edge)"/>
+    </linearGradient>
+    <linearGradient id="xb-grip" x2=".8" y2="1">
+      <stop stop-color="var(--xb-edge)"/><stop offset="1" stop-color="var(--xb-side)"/>
+    </linearGradient>
+    <pattern id="xb-dots" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <circle cx="7" cy="7" r="2.6" stroke="none" fill="currentColor"/>
+    </pattern>
+    <path id="xb-handle" d="M92 359 Q113 452 246 510 Q321 545 337 591 C271 615 245 751 194 790 C131 839 35 798 31 718 Q23 577 92 359Z"/>
+    <g id="xb-well">
+      <circle r="116" fill="var(--xb-edge)" stroke="var(--xb-outline)" stroke-width="6"/>
+      <circle r="102" fill="var(--xb-side)" stroke="var(--xb-line)" stroke-width="4"/>
+      <path d="M-91 -12 A92 92 0 0 1 77 -51" stroke="var(--xb-face)" stroke-width="9"/>
     </g>
-  </g>
-  <g id="xb-r3group" transform="translate(90 -12) scale(.86)">
-    <circle id="xb-r3-border" cx="772" cy="555" r="112" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <g id="xb-r3cap">
-      <circle id="xb-r3" cx="772" cy="555" r="79" style="fill:#bdced1;stroke:#233c3c;stroke-width:4px;"/>
-      <circle cx="772" cy="555" r="50" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
+    <g id="xb-knurl" pointer-events="none">
+      <circle r="67" stroke="currentColor" opacity=".66" stroke-width="5" stroke-dasharray="1 9.02"/>
+      <circle r="54" stroke="currentColor" stroke-width="4"/>
+      <path d="M-41 -17 A45 45 0 0 1 31 -32" stroke="var(--xb-face)" stroke-width="4" opacity=".72"/>
+    </g>
+    <circle id="xb-seat" r="57" fill="var(--xb-side)" stroke="var(--xb-outline)" stroke-width="3"/>
+  </defs>
+
+  <!-- Separate trigger and bumper surfaces remain visible from the front. -->
+  <g class="xb-controls">
+    <path class="xb-key" id="xb-l2-impulse" d="M195 111 Q198 65 230 31 C249 12 311 1 345 13 Q379 26 384 99 Q288 91 195 111Z"/>
+    <path class="xb-key" id="xb-r2-impulse" d="M1005 111 Q1002 65 970 31 C951 12 889 1 855 13 Q821 26 816 99 Q912 91 1005 111Z"/>
+    <path class="xb-key" id="xb-l1" d="M150 186 Q167 135 206 127 Q298 106 397 121 L446 172 Q341 156 150 202Z"/>
+    <path class="xb-key" id="xb-r1" d="M1050 186 Q1033 135 994 127 Q902 106 803 121 L754 172 Q859 156 1050 202Z"/>
+    <g class="xb-type" font-size="33">
+      <text x="298" y="61">LT</text><text x="902" y="61">RT</text>
+      <text x="291" y="142">LB</text><text x="909" y="142">RB</text>
     </g>
   </g>
 
-  <g id="xb-grip-left">
-    <path d="M112,540c-30,90 -22,190 30,262" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M146,548c-28,86 -20,180 28,248" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M180,560c-26,80 -18,168 26,232" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M214,576c-24,72 -16,152 24,210" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-  </g>
-  <g id="xb-grip-right">
-    <path d="M1088,540c30,90 22,190 -30,262" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M1054,548c28,86 20,180 -28,248" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M1020,560c26,80 18,168 -26,232" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
-    <path d="M986,576c24,72 16,152 -24,210" style="fill:none;stroke:#233c3c;stroke-width:4px;"/>
+  <!-- Continuous body, sculpted handle seams and recessed bridge. -->
+  <g stroke="var(--xb-outline)" stroke-width="8">
+    <path id="xb-shell" fill="url(#xb-case)" d="M600 145 C505 146 486 166 410 161 C252 150 172 163 134 238 C87 330 25 543 30 709 C33 798 126 844 195 791 C249 751 267 631 332 599 C366 661 441 688 509 645 H691 C759 688 834 661 868 599 C933 631 951 751 1005 791 C1074 844 1167 798 1170 709 C1175 543 1113 330 1066 238 C1028 163 948 150 790 161 C714 166 695 146 600 145Z"/>
+    <g fill="url(#xb-grip)" stroke-width="5">
+      <use href="#xb-handle"/><use href="#xb-handle" transform="translate(1200 0) scale(-1 1)"/>
+    </g>
+    <g fill="url(#xb-dots)" opacity=".34" stroke="none" color="var(--xb-line)">
+      <use href="#xb-handle"/><use href="#xb-handle" transform="translate(1200 0) scale(-1 1)"/>
+    </g>
+    <path d="M405 162 C468 183 474 290 549 301 Q600 309 651 301 C726 290 732 183 795 162" fill="var(--xb-edge)" stroke-width="5"/>
+    <path d="M535 615 H665 M569 632 H631" stroke-width="5"/>
   </g>
 
-  <g font-size="32" font-weight="700" fill="#16292b" text-anchor="middle">
-    <text x="322" y="82">LT</text><text x="878" y="82">RT</text>
+  <!-- Home and share are reference marks, not test targets. -->
+  <g stroke="var(--xb-line)" stroke-width="5">
+    <circle cx="600" cy="228" r="61" fill="var(--xb-face)"/>
+    <g transform="translate(600 228)" fill="var(--xb-line)" stroke="none">
+      <path d="M-29 -32 Q0 -53 29 -32 Q16 -35 0 -24 Q-16 -35 -29 -32 M-34 -26 Q-51 -6 -37 22 Q-28 1 -10 -15 Q-25 -31 -34 -26 M34 -26 Q51 -6 37 22 Q28 1 10 -15 Q25 -31 34 -26 M-31 31 Q0 57 31 31 Q28 15 0 -7 Q-28 15 -31 31"/>
+    </g>
+    <rect x="558" y="423" width="84" height="53" rx="25" fill="var(--xb-face)"/>
+    <path d="M600 456 V435 M588 446 L600 434 L612 446 M582 451 V461 H618 V451"/>
+  </g>
+
+  <g class="xb-controls">
+    <circle class="xb-key" id="xb-view" cx="492" cy="347" r="38"/>
+    <circle class="xb-key" id="xb-menu" cx="708" cy="347" r="38"/>
+    <g class="xb-symbol">
+      <path d="M488 343h22v18h-22z M483 353h-8v-20h23v5"/>
+      <path d="M692 335h32 M692 347h32 M692 359h32"/>
+    </g>
+    <g transform="translate(273 336)">
+      <use href="#xb-well"/>
+      <g id="xb-l3cap"><circle class="xb-key" id="xb-l3" r="79"/><use href="#xb-knurl"/></g>
+    </g>
+    <g transform="translate(771 538)">
+      <use href="#xb-well"/>
+      <g id="xb-r3cap"><circle class="xb-key" id="xb-r3" r="79"/><use href="#xb-knurl"/></g>
+    </g>
+
+    <!-- Four independently highlighted arms of the faceted directional pad. -->
+    <g transform="translate(429 538)">
+      <circle r="114" fill="var(--xb-edge)" stroke="var(--xb-outline)"/>
+      <path fill="var(--xb-side)" stroke-width="4" d="M-42 -99H42L99 -42V42L42 99H-42L-99 42V-42Z"/>
+      <path stroke-width="4" d="M-72 -72L72 72 M-72 72L72 -72"/>
+      <path class="xb-key" id="xb-dpad-up-arm" d="M-30 -90 H30 V-33 L0 -10 L-30 -33Z"/>
+      <path class="xb-key" id="xb-dpad-down-arm" d="M-30 90 H30 V33 L0 10 L-30 33Z"/>
+      <path class="xb-key" id="xb-dpad-left-arm" d="M-90 -30 V30 H-33 L-10 0 L-33 -30Z"/>
+      <path class="xb-key" id="xb-dpad-right-arm" d="M90 -30 V30 H33 L10 0 L33 -30Z"/>
+      <path class="xb-symbol" d="M-10 -59L0 -69L10 -59 M-10 59L0 69L10 59 M-59 -10L-69 0L-59 10 M59 -10L69 0L59 10"/>
+    </g>
+    <g transform="translate(920 330)">
+      <use href="#xb-seat" y="-104"/><use href="#xb-seat" y="104"/>
+      <use href="#xb-seat" x="-104"/><use href="#xb-seat" x="104"/>
+      <circle class="xb-key" id="xb-y" cy="-104" r="47"/>
+      <circle class="xb-key" id="xb-a" cy="104" r="47"/>
+      <circle class="xb-key" id="xb-x" cx="-104" r="47"/>
+      <circle class="xb-key" id="xb-b" cx="104" r="47"/>
+      <g class="xb-type" font-size="51">
+        <text y="-103">Y</text><text y="105">A</text><text x="-104" y="1">X</text><text x="104" y="1">B</text>
+      </g>
+    </g>
   </g>
 </svg>

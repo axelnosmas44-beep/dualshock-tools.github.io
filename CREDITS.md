@@ -25,7 +25,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Xbox diagnostics
 
-Artwork (adapted from src/features/model/artwork/xbox.svg) and stick analysis based on [Deadzone](https://github.com/hammadxcm/playstation-controller-tester).
+Previous Xbox artwork (adapted from src/features/model/artwork/xbox.svg) and stick analysis based on [Deadzone](https://github.com/hammadxcm/playstation-controller-tester).
 
 MIT License
 

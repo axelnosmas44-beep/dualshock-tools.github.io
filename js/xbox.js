@@ -39,7 +39,7 @@ function graph(canvas, stick) {
 }
 
 export function initPadTests() {
-  const dashboard = createXboxDashboard();
+  const dashboard = createXboxDashboard(() => { rendered = null; });
   const modal = bootstrap.Modal.getOrCreateInstance(el('Modal'));
   const xboxModels = Array.from(el('Model').options, o => o.value);
   const sixaxis = () => ps3 && el('Model').value === 'PS3 · SIXAXIS';
@@ -130,7 +130,10 @@ export function initPadTests() {
   }
   function pick(pad) {
     selected = { id: pad.id, index: pad.index };
-    if (!ps3) dashboard.connection(selected, lost);
+    if (!ps3) {
+      dashboard.connection(selected, lost);
+      dashboard.guided.connected(pad);
+    }
     if (usb) {
       el('Pad').replaceChildren(new Option(pad.id, '-1'));
       el('Pad').disabled = true;
@@ -199,7 +202,7 @@ export function initPadTests() {
         '\nDérive  ' + pct(s.rest?.drift) + '  ·  Pic  ' + pct(s.rest?.peak) + (s.review ? '\nÀ vérifier' : '');
       el('Stats' + i).classList.toggle('xb-warn', s.review);
     });
-    if (!ps3) dashboard.update(run, pad, selected, lost);
+    if (!ps3) dashboard.update(run, pad, selected, lost, shapes);
   }
   function sample(time) {
     if (time - lastTime > 250 || document.hidden) {
@@ -232,6 +235,7 @@ export function initPadTests() {
     });
     run.sticks.forEach((s, i) => s.add(pad.axes[2*i], pad.axes[2*i+1]));
     if (sampling) sample(time);
+    if (!ps3) dashboard.guided.sample(time, pad);
     lastTime = time;
     const state = pad.axes.slice(0,4).join() + '/' + pad.buttons.slice(0,names.length).map(b => b.value + Number(b.pressed)).join();
     if (state !== rendered) {
@@ -303,36 +307,42 @@ export function initPadTests() {
     el('Feel').disabled = true;
     el('Feel').selectedIndex = 0;
     run.vibration = null;
-    if (!ps3) dashboard.summary();
+    if (!ps3) dashboard.guided.vibration(null);
     el('RumbleHint').textContent = 'Test en cours…';
     try {
-      const status = await actuator.playEffect('dual-rumble', {
-        duration: 700, strongMagnitude: .8, weakMagnitude: .8, startDelay: 0
-      });
-      if (run !== attempt || lost || sixaxis()) return;
-      if (status !== 'complete') throw new Error('incomplete');
+      const effects = ps3 ? [[.8,.8,700]] : [[.85,0,500],[0,.85,500]];
+      for (const [strongMagnitude,weakMagnitude,duration] of effects) {
+        const status = await actuator.playEffect('dual-rumble', {
+          duration, strongMagnitude, weakMagnitude, startDelay: 0
+        });
+        if (run !== attempt || lost || sixaxis()) return;
+        if (status !== 'complete') throw new Error('incomplete');
+      }
       el('Feel').disabled = false;
       el('RumbleHint').textContent = 'Avez-vous ressenti les vibrations ? Choisissez le résultat.';
     } catch {
       if (run === attempt) el('RumbleHint').textContent = 'Commande indisponible ou interrompue. Aucun défaut déduit.';
     } finally {
       if (run === attempt && !lost && !sixaxis()) el('Rumble').disabled = false;
+      if (!ps3) dashboard.summary();
     }
   };
   el('Feel').onchange = () => {
     run.vibration = [null, true, false][el('Feel').selectedIndex];
-    if (!ps3) dashboard.summary();
+    if (!ps3) dashboard.guided.vibration(run.vibration);
     el('RumbleHint').textContent = run.vibration === null ? 'Résultat non renseigné.' : 'Résultat enregistré pour le rapport.';
   };
   el('Retry').onclick = () => {
     const pad = current();
     if (!pad || !confirm('Recommencer les mesures ? Les champs saisis manuellement seront conservés.')) return;
     run = newRun(names);
+    if (!ps3) dashboard.guided.reset();
     rendered = null;
     stopRest();
     el('Feel').selectedIndex = 0;
     el('Feel').disabled = true;
     pick(pad);
+    render(pad);
   };
   el('New').onclick = restart;
   el('Exit').onclick = () => {
@@ -366,8 +376,9 @@ export function initPadTests() {
     hasReport = true;
     if (ps3) modal.hide();
     else stopPolling();
+    const data = reportData(run, names);
     openPadReport({
-      ...reportData(run, names), family, names, checks: ps3 ? ps3Checks : xboxChecks, sixaxis: sixaxis(),
+      ...(ps3 ? data : dashboard.guided.report(data)), family, names, checks: ps3 ? ps3Checks : xboxChecks, sixaxis: sixaxis(),
       model: el('Model').value, measured: !!selected,
       back: () => ps3 ? modal.show() : startPolling(), reset
     });

@@ -27,7 +27,7 @@ const keyNames = {
   create: 'Create', options: 'Options', ps: 'PS', touchpad: 'Clic du pavé', mute: 'Sourdine'
 };
 
-function buildKeyPicker() {
+function buildKeyPicker(importKeys = false) {
   const presses = diagnostic?.measured ? diagnostic.presses : device?.manager.quickTestPresses;
   const previous = diagnostic ? Array.from(el('Keys').querySelectorAll(':checked'), node => node.value) : [];
   const ds4 = device?.model === 'DS4';
@@ -46,7 +46,9 @@ function buildKeyPicker() {
     input.id = 'savKey-' + key;
     input.className = 'btn-check';
     input.value = key === 'create' ? (ds4 ? 'Share' : device ? 'Create' : 'Share / Create') : name;
-    input.checked = previous.includes(input.value);
+    const group = diagnostic && Object.keys(groups).find(id => groups[id].includes(Number(key)));
+    const useGuided = importKeys && diagnostic?.failedKeys && !manualChecks.has(group);
+    input.checked = (useGuided ? diagnostic.failedKeys : previous).includes(input.value);
     const label = document.createElement('label');
     label.htmlFor = input.id;
     label.className = 'btn btn-sm btn-outline-danger';
@@ -131,7 +133,7 @@ export function openPadReport(data) {
     if (!manualChecks.has(key)) el(key).selectedIndex = result === true ? 1 : result === false ? 2 : 0;
   }
   if (data.sixaxis && !manualChecks.has('haptic')) el('haptic').selectedIndex = 3;
-  buildKeyPicker();
+  buildKeyPicker(true);
   showReport();
 }
 
@@ -253,7 +255,13 @@ export function initSavReport() {
     if (diagnostic || event.target === el('buttons')) buildKeyPicker();
     updateFailures();
   };
-  el('Keys').onchange = updateFailures;
+  el('Keys').onchange = event => {
+    if (diagnostic) {
+      const group = Object.keys(groups).find(id => groups[id].includes(Number(event.target.value)));
+      if (group) manualChecks.add(group);
+    }
+    updateFailures();
+  };
   el('Product').oninput = el('Format').onchange = updateProduct;
   el('Product').onkeydown = event => {
     // A keyboard scanner often sends Enter after the digits.
