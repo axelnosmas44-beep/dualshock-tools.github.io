@@ -1,0 +1,258 @@
+import { compatible, names, newRun, restStats, pct, reportData } from './xbox-analysis.js';
+import { openXboxReport, clearXboxReport } from './sav-report.js';
+
+const el = id => document.getElementById('xb' + id);
+const artIds = ['a','b','x','y','l1','r1','l2-impulse','r2-impulse','view','menu','l3','r3',
+  'dpad-up-arm','dpad-down-arm','dpad-left-arm','dpad-right-arm'];
+const restLabel = 'Mesurer la dérive au repos · 3 s';
+const percent = v => Math.round(v * 100) + ' %';
+
+function graph(canvas, stick) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 300, 300);
+  ctx.save();
+  ctx.translate(150, 150);
+  ctx.strokeStyle = '#9bafaf';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 102, 0, Math.PI * 2);
+  ctx.fillStyle = '#eaf3f1';
+  ctx.fill();
+  ctx.moveTo(-145, 0); ctx.lineTo(145, 0);
+  ctx.moveTo(0, -145); ctx.lineTo(0, 145);
+  ctx.stroke();
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = '#079763';
+  stick.bins.forEach((r, i) => {
+    if (!r) return;
+    ctx.beginPath();
+    ctx.arc(0, 0, 102 * r, i * Math.PI / 36 - Math.PI, (i + 1) * Math.PI / 36 - Math.PI);
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#1261c2';
+  ctx.beginPath();
+  ctx.arc(stick.x * 102, stick.y * 102, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function initXbox() {
+  const modal = bootstrap.Modal.getOrCreateInstance(el('Modal'));
+  const keys = names.map(() => el('Keys').appendChild(document.createElement('span')));
+  const shapes = artIds.map(id => el('-' + id));
+  let run, selected, lost, sampling, frame, lastTime, choices, active, rendered;
+  let hasReport = false;
+  function pads() {
+    try {
+      return Array.from(navigator.getGamepads()).filter(compatible);
+    } catch {
+      return null;
+    }
+  }
+  function current() {
+    if (!selected || lost) return null;
+    return pads()?.find(p => p.index === selected.index && p.id === selected.id);
+  }
+  function stopRest(message = '') {
+    sampling = null;
+    el('RestHint').textContent = message;
+    el('Rest').textContent = restLabel;
+    el('Rest').disabled = lost || !selected;
+    el('Report').disabled = false;
+  }
+  function disconnect() {
+    lost = true;
+    el('Retry').disabled = true;
+    stopRest('Relevés conservés. Pour recommencer, cliquez sur « Nouvelle manette ».');
+    el('Status').textContent = 'Déconnectée · résultats figés';
+    el('Rumble').disabled = true;
+    el('Pad').disabled = true;
+  }
+  function reset() {
+    run = newRun();
+    choices = selected = rendered = null;
+    el('Retry').disabled = true;
+    lost = hasReport = false;
+    clearXboxReport();
+    el('Pad').replaceChildren();
+    el('Pad').disabled = false;
+    el('Feel').selectedIndex = el('Model').selectedIndex = 0;
+    el('Rumble').disabled = el('Feel').disabled = true;
+    el('RumbleHint').textContent = 'La disponibilité dépend du navigateur et de la connexion.';
+    stopRest();
+    render();
+  }
+  function restart() {
+    if ((selected || hasReport) && !confirm('Effacer les mesures et le dossier Xbox en cours ?')) return;
+    reset();
+  }
+  function pick(pad) {
+    selected = { id: pad.id, index: pad.index };
+    el('Pad').value = String(pad.index);
+    el('Status').textContent = 'Connectée · vérifiez le modèle';
+    el('Retry').disabled = el('Rest').disabled = false;
+    const available = !!pad.vibrationActuator?.playEffect;
+    el('Rumble').disabled = !available;
+    el('RumbleHint').textContent = available ? 'Lancez le test, puis indiquez le résultat.'
+      : 'Test indisponible sur cette connexion. Laissez « Non testé ».';
+  }
+  function discover() {
+    const list = pads();
+    const signature = JSON.stringify(list?.map(p => [p.index, p.id]) ?? 'unsupported');
+    if (signature === choices) return;
+    choices = signature;
+    const dropdown = el('Pad');
+    dropdown.replaceChildren(new Option('Sélectionnez une manette Xbox', ''));
+    for (const p of list || []) dropdown.add(new Option((p.index + 1) + ' · ' + p.id, String(p.index)));
+    dropdown.disabled = !list?.length;
+    el('Status').textContent = !list ? 'Accès indisponible. Essayez Chrome ou Edge sur PC.'
+      : list.length ? 'Choisissez la manette à tester.'
+      : 'Branchez la Xbox en USB et appuyez sur A.';
+    if (selected) {
+      dropdown.value = String(selected.index);
+      el('Status').textContent = 'Connectée · vérifiez le modèle';
+      return;
+    }
+    if (!hasReport && list?.length === 1 && /xbox|xinput|x-box/i.test(list[0].id)) pick(list[0]);
+  }
+  function render(pad) {
+    const { sticks, buttons } = run;
+    el('Count').textContent = buttons.filter(b => b.presses).length + ' / 16 détectés';
+    buttons.forEach((b, i) => {
+      keys[i].textContent = names[i] + ' · ' + b.presses;
+      keys[i].classList.toggle('rapid', b.rapid);
+      for (const node of [keys[i], shapes[i]]) {
+        node.classList.toggle('active-key', b.down);
+        node.classList.toggle('seen', !!b.presses);
+      }
+    });
+    const rapid = names.filter((_, i) => buttons[i].rapid);
+    el('Rapid').textContent = rapid.length ? 'Appuis à moins de 100 ms sur ' + rapid.join(', ') + '. Réessayez lentement.' : '';
+    sticks.forEach((s, i) => {
+      const t = i ? 'RT' : 'LT';
+      const v = pad?.buttons[6+i].value || 0;
+      el(t).textContent = t + '  ' + percent(v) + '  ·  max ' + percent(buttons[6+i].peak);
+      el('Bar' + i).value = v;
+      el(i ? '-r3cap' : '-l3cap').setAttribute('transform', 'translate(' + 33*s.x + ' ' + 33*s.y + ')');
+      graph(el('Graph' + i), s);
+      el('Stats' + i).textContent = 'Tour  ' + percent(s.coverage) + '  ·  Écart  ' + pct(s.error) +
+        '\nDérive  ' + pct(s.rest?.drift) + '  ·  Pic  ' + pct(s.rest?.peak) + (s.review ? '\nÀ vérifier' : '');
+      el('Stats' + i).classList.toggle('xb-warn', s.review);
+    });
+  }
+  function sample(time) {
+    if (time - lastTime > 250 || document.hidden) {
+      stopRest('Mesure interrompue. Gardez cette fenêtre active et réessayez.');
+      return;
+    }
+    run.sticks.forEach((s, i) => sampling.samples[i].push([s.x, s.y]));
+    const remaining = sampling.end - time;
+    el('Rest').textContent = 'Ne touchez plus les sticks · ' + Math.max(0, Math.ceil(remaining / 1000)) + ' s';
+    if (remaining > 0) return;
+    const stats = sampling.samples.map(restStats);
+    if (stats.some(s => !s)) return stopRest('Trop peu de mesures. Réessayez.');
+    run.sticks.forEach((s, i) => { s.rest = stats[i]; });
+    stopRest(run.sticks.some(s => s.review)
+      ? 'Écart à vérifier. Répétez la mesure avant de conclure à un défaut.'
+      : 'Repos mesuré. Vérifiez aussi que chaque tour atteint au moins 90 %.');
+    rendered = null;
+  }
+  function poll(time) {
+    if (!active) return;
+    frame = requestAnimationFrame(poll);
+    if (lost) return;
+    discover();
+    if (!selected) return;
+    const pad = current();
+    if (!pad) return disconnect();
+    run.buttons.forEach((b, i) => b.add(pad.buttons[i], i === 6 || i === 7, time));
+    run.sticks.forEach((s, i) => s.add(pad.axes[2*i], pad.axes[2*i+1]));
+    if (sampling) sample(time);
+    lastTime = time;
+    const state = pad.axes.slice(0,4).join() + '/' + pad.buttons.slice(0,16).map(b => b.value).join();
+    if (state !== rendered) {
+      render(pad);
+      rendered = state;
+    }
+  }
+  el('Pad').onchange = () => {
+    const pad = pads()?.find(p => String(p.index) === el('Pad').value);
+    if (!pad || ((hasReport || selected) &&
+        !confirm('Changer de manette et effacer le dossier en cours ?'))) {
+      el('Pad').value = selected ? String(selected.index) : '';
+      return;
+    }
+    reset();
+    pick(pad);
+  };
+  el('Rest').onclick = () => {
+    if (!current()) return;
+    sampling = { end: performance.now() + 3000, samples: [[], []] };
+    el('Rest').disabled = el('Report').disabled = true;
+    el('RestHint').textContent = 'Mesure en cours…';
+  };
+  el('Rumble').onclick = async () => {
+    const actuator = current()?.vibrationActuator;
+    if (!actuator?.playEffect) return;
+    const attempt = run;
+    el('Rumble').disabled = true;
+    el('Feel').disabled = true;
+    el('Feel').selectedIndex = 0;
+    run.vibration = null;
+    el('RumbleHint').textContent = 'Test en cours…';
+    try {
+      const status = await actuator.playEffect('dual-rumble', {
+        duration: 700, strongMagnitude: .8, weakMagnitude: .8, startDelay: 0
+      });
+      if (run !== attempt || lost) return;
+      if (status !== 'complete') throw new Error('incomplete');
+      el('Feel').disabled = false;
+      el('RumbleHint').textContent = 'Avez-vous ressenti les vibrations ? Choisissez le résultat.';
+    } catch {
+      if (run === attempt) el('RumbleHint').textContent = 'Commande indisponible ou interrompue. Aucun défaut déduit.';
+    } finally {
+      if (run === attempt && !lost) el('Rumble').disabled = false;
+    }
+  };
+  el('Feel').onchange = () => {
+    run.vibration = [null, true, false][el('Feel').selectedIndex];
+    el('RumbleHint').textContent = run.vibration === null ? 'Résultat non renseigné.' : 'Résultat enregistré pour le rapport.';
+  };
+  el('Retry').onclick = () => {
+    const pad = current();
+    if (!pad || !confirm('Recommencer les mesures ? Les champs saisis manuellement seront conservés.')) return;
+    run = newRun();
+    rendered = null;
+    stopRest();
+    el('Feel').selectedIndex = 0;
+    el('Feel').disabled = true;
+    pick(pad);
+  };
+  el('New').onclick = restart;
+  el('Exit').onclick = () => {
+    if ((selected || hasReport) && !confirm('Quitter le diagnostic Xbox et effacer ce dossier ?')) return;
+    modal.hide();
+    reset();
+  };
+  el('Modal').addEventListener('shown.bs.modal', () => {
+    active = true;
+    rendered = null;
+    frame = requestAnimationFrame(poll);
+  });
+  el('Modal').addEventListener('hide.bs.modal', () => {
+    active = false;
+    cancelAnimationFrame(frame);
+  });
+  window.addEventListener('gamepaddisconnected', e => {
+    if (selected && e.gamepad.index === selected.index) disconnect();
+  });
+  el('Open').onclick = () => { reset(); modal.show(); };
+  el('Report').onclick = () => {
+    hasReport = true;
+    modal.hide();
+    openXboxReport({
+      ...reportData(run), model: el('Model').value, measured: !!selected,
+      back: () => modal.show(), reset
+    });
+  };
+}

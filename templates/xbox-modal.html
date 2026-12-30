@@ -1,0 +1,66 @@
+<div id="xbModal" class="modal" lang="fr" dir="ltr" tabindex="-1" aria-labelledby="xbTitle" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h1 class="modal-title fs-5" id="xbTitle"><i class="fa-brands fa-xbox me-2" aria-hidden="true"></i>Diagnostic Xbox</h1>
+        <button type="button" class="btn-close" aria-label="Quitter le diagnostic" id="xbExit"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2 align-items-center mb-3">
+          <div class="col-md-5"><select class="form-select form-select-sm" id="xbPad" aria-label="Manette à tester"></select></div>
+          <div class="col-md-3"><select class="form-select form-select-sm" id="xbModel" aria-label="Modèle pour le rapport">
+            <option>Xbox · modèle à préciser</option><option>Xbox One</option><option>Xbox Series X|S</option>
+            <option>Xbox Elite</option><option>Xbox Elite Series 2</option><option>Xbox 360</option>
+          </select></div>
+          <div class="col-md-4 small fw-semibold" id="xbStatus" role="status"></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <section class="xb-card">
+              <div class="d-flex justify-content-between align-items-center">
+                <h2>1 · Boutons et gâchettes</h2><strong id="xbCount"></strong>
+              </div>
+              <p>Testez chaque touche. Pressez LT et RT à fond puis relâchez.</p>
+              <div id="xbArt" aria-hidden="true"><!-- xbox-art --></div>
+              <div class="d-flex gap-3 mb-2">
+                <div class="flex-fill"><span id="xbLT"></span><progress id="xbBar0" max="1" value="0" aria-label="LT"></progress></div>
+                <div class="flex-fill"><span id="xbRT"></span><progress id="xbBar1" max="1" value="0" aria-label="RT"></progress></div>
+              </div>
+              <div id="xbKeys"></div>
+              <p class="mt-2 mb-0">Nombre d’appuis par touche. LS et RS = clics des sticks. Xbox et Partager sont hors test.</p>
+              <strong class="xb-warn" id="xbRapid"></strong>
+            </section>
+          </div>
+          <div class="col-lg-6">
+            <section class="xb-card mb-3">
+              <h2>2 · Sticks</h2>
+              <p>Faites deux tours lents en butée avec chaque stick. Relâchez-les sur une surface stable, puis lancez la mesure au repos.</p>
+              <div class="d-flex text-center mb-2">
+                <div class="w-50"><strong>Gauche</strong><canvas width="300" height="300" id="xbGraph0" aria-label="Stick gauche"></canvas><div id="xbStats0"></div></div>
+                <div class="w-50"><strong>Droit</strong><canvas width="300" height="300" id="xbGraph1" aria-label="Stick droit"></canvas><div id="xbStats1"></div></div>
+              </div>
+              <button type="button" class="btn btn-success btn-sm w-100" id="xbRest" disabled>Mesurer la dérive au repos · 3 s</button>
+              <div role="status" id="xbRestHint" class="mt-2"></div>
+              <details class="mt-1"><summary>Comment lire les mesures ?</summary>La dérive mesure le décalage moyen du centre. Le pic est le plus grand écart au repos. L’écart circulaire compare le contour à un cercle idéal après au moins 90 % de couverture. Repères indicatifs de vérification : dérive de 6 %, pic de 10 %, écart circulaire de 20 % ou rayon inférieur à 85 % sur une direction. Les gâchettes doivent atteindre 95 % et revenir à 5 % ou moins. Confirmez les anomalies par un second essai.</details>
+            </section>
+            <section class="xb-card">
+              <h2>3 · Vibrations</h2>
+              <div class="d-flex gap-2 my-2">
+                <button type="button" class="btn btn-sm btn-outline-success" id="xbRumble" disabled>Faire vibrer</button>
+                <select class="form-select form-select-sm w-auto flex-grow-1" aria-label="Résultat des vibrations" id="xbFeel" disabled>
+                  <option>Non testé</option><option>Vibrations ressenties</option><option>Défaut confirmé</option>
+                </select>
+              </div>
+              <div role="status" id="xbRumbleHint">La disponibilité dépend du navigateur et de la connexion.</div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-outline-secondary me-auto" id="xbNew">Nouvelle manette</button>
+        <button type="button" class="btn btn-outline-secondary" id="xbRetry" disabled>Refaire les tests</button>
+        <button type="button" class="btn btn-success" id="xbReport"><i class="fas fa-file-pdf me-2" aria-hidden="true"></i>Rapport SAV (PDF)</button>
+      </div>
+    </div>
+  </div>
+</div>

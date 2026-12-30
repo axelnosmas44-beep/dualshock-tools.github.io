@@ -260,3 +260,33 @@ dl.row {
     background-color: var(--bs-body-bg);
   }
 }
+
+#xbModal {
+  .modal-body { background: var(--bs-tertiary-bg); font-size: .88rem; }
+  h2 { font-size: 1.03rem; font-weight: 650; margin: 0; }
+  p { color: var(--bs-secondary-color); margin: .4rem 0; }
+  .xb-card { background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: .8rem; padding: 1rem; }
+  #xbArt { margin: auto; width: min(94%, 42vh, 370px); }
+  svg { display: block; height: auto; }
+  #xb-a-glyph { fill: #08733d; }
+  #xb-b-glyph { fill: #bf2027; }
+  #xb-x-glyph { fill: #065fc1; }
+  #xb-y-glyph { fill: #a36500; }
+  .seen { fill: #9ee3c9 !important; }
+  .active-key { fill: #38ce85 !important; stroke-width: 9px !important; }
+  #xbKeys { display:grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+  #xbKeys span { background: var(--bs-tertiary-bg); padding: .2rem .4rem; border-radius: .35rem; text-align:center; }
+  #xbKeys .seen { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+  #xbKeys .active-key { background: #087248; color: white; }
+  #xbKeys .rapid { outline: 2px solid #e6a233; }
+  .xb-warn { color: var(--bs-warning-text-emphasis); }
+  progress { display: block; width: 100%; accent-color: #10865e; height: .75rem; }
+  canvas { display: block; width: min(96%, 20vh, 168px); margin: .35rem auto; }
+  [id^="xbStats"] { white-space: pre-line; font-variant-numeric: tabular-nums; }
+  @media(min-width: 992px) and (max-height: 850px) {
+    .modal-dialog { margin: .75rem auto; height: calc(100% - 1.5rem); }
+    .xb-card { padding: .8rem; }
+    .modal-body { font-size: .84rem; padding: .75rem; }
+  }
+  @media(max-width: 500px) { .xb-card { padding: .65rem; } .modal-body { font-size: .78rem; padding: .6rem; } }
+}

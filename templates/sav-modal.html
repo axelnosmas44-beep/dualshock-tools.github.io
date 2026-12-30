@@ -37,6 +37,7 @@
         </div>
         <h2 class="fs-6 mt-3 mb-1">Contrôles</h2>
         <p class="small text-body-secondary mb-2" id="savHint"></p>
+        <div class="small border rounded p-2 mb-2" style="white-space: pre-line" id="savXboxSummary" hidden></div>
         <div class="alert alert-danger py-2 mb-2" role="status" id="savFailures" hidden>
           <strong class="d-block">Fonctions en défaut</strong>
           <span id="savFailureList"></span>
@@ -74,6 +75,7 @@
       <div class="modal-footer">
         <span class="small text-danger" role="alert" id="savError"></span>
         <button type="button" class="btn btn-outline-secondary me-auto" id="savClear">Nouveau dossier</button>
+        <button type="button" class="btn btn-outline-success" data-bs-dismiss="modal" id="savBack" hidden>Retour au test</button>
         <button type="button" class="btn btn-primary" id="savDownload"><i class="fas fa-download me-2" aria-hidden="true"></i>Télécharger le PDF</button>
       </div>
     </div>

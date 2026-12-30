@@ -1,13 +1,18 @@
 import { createSavPdf } from './sav-pdf.js';
 import { encodeProduct, previewProduct } from './sav-barcode.js';
 
-const checks = {
+import { groups, names, xboxChecks } from './xbox-analysis.js';
+
+let xbox = null;
+const manualChecks = new Set();
+const sonyChecks = {
   usb: 'Connecteur USB', buttons: 'Boutons', trackpad: 'Pavé tactile',
   imu: 'Capteurs de mouvement', adaptive: 'Gâchettes adaptatives',
   haptic: 'Vibrations', lights: 'Éclairage', speaker: 'Haut-parleur',
   headphone: 'Prise casque', microphone: 'Microphone',
   left: 'Stick gauche', right: 'Stick droit'
 };
+let checks = sonyChecks;
 const statuses = ['Non testé', 'Conforme', 'Défaut', 'Non applicable'];
 const el = id => document.getElementById('sav' + id);
 const value = id => el(id).value.trim();
@@ -23,13 +28,17 @@ const keyNames = {
 };
 
 function buildKeyPicker() {
-  const presses = device?.manager.quickTestPresses;
+  const presses = xbox?.measured ? xbox.presses : device?.manager.quickTestPresses;
+  const previous = xbox ? Array.from(el('Keys').querySelectorAll(':checked'), node => node.value) : [];
   const ds4 = device?.model === 'DS4';
   el('Keys').replaceChildren();
   el('PressHint').textContent = presses
     ? 'Le chiffre indique les appuis détectés pendant le test. Zéro peut aussi signifier que la touche n’a pas été essayée. Sélectionnez les défauts confirmés.'
     : 'Sélectionnez les touches en panne pour les nommer dans le PDF.';
-  for (const [key, name] of Object.entries(keyNames)) {
+  const options = xbox ? Object.entries(groups)
+    .filter(([id, ids]) => ids.length > 1 && value(id) === 'Défaut')
+    .flatMap(([, ids]) => ids.map(i => [String(i), names[i]])) : Object.entries(keyNames);
+  for (const [key, name] of options) {
     if (ds4 && key === 'mute') continue;
     const input = document.createElement('input');
     input.type = 'checkbox';
@@ -37,6 +46,7 @@ function buildKeyPicker() {
     input.id = 'savKey-' + key;
     input.className = 'btn-check';
     input.value = key === 'create' ? (ds4 ? 'Share' : device ? 'Create' : 'Share / Create') : name;
+    input.checked = previous.includes(input.value);
     const label = document.createElement('label');
     label.htmlFor = input.id;
     label.className = 'btn btn-sm btn-outline-danger';
@@ -50,15 +60,17 @@ function failures() {
   const keys = Array.from(el('Keys').querySelectorAll(':checked'), input => input.value);
   return Object.entries(checks)
     .filter(([id]) => value(id) === 'Défaut')
-    .map(([id, name]) => id === 'buttons' && keys.length
-      ? name + ' (' + keys.join(', ') + ')' : name);
+    .map(([id, name]) => {
+      const chosen = xbox ? keys.filter(k => groups[id]?.includes(names.indexOf(k))) : id === 'buttons' ? keys : [];
+      return chosen.length ? (xbox ? 'Touches' : name) + ' (' + chosen.join(', ') + ')' : name;
+    });
 }
 
 function updateFailures() {
   const list = failures();
   el('Failures').hidden = !list.length;
   el('FailureList').textContent = list.join(' • ');
-  el('ButtonDetails').hidden = value('buttons') !== 'Défaut';
+  el('ButtonDetails').hidden = xbox ? !el('Keys').childElementCount : value('buttons') !== 'Défaut';
 }
 
 function resetDraft() {
@@ -97,6 +109,31 @@ function battery() {
   return charge_level + ' %' + (is_charging ? ' en charge' : '');
 }
 
+export function clearXboxReport() {
+  if (!xbox) return;
+  xbox = null;
+  checks = sonyChecks;
+  manualChecks.clear();
+  buildChecks();
+  resetDraft();
+}
+
+export function openXboxReport(data) {
+  const previous = xbox;
+  xbox = data;
+  if (!previous) {
+    checks = xboxChecks;
+    buildChecks();
+    resetDraft();
+  }
+  if (!previous || previous.model !== data.model) el('Model').value = data.model;
+  for (const [key, result] of Object.entries(data.results)) {
+    if (!manualChecks.has(key)) el(key).selectedIndex = result === true ? 1 : result === false ? 2 : 0;
+  }
+  buildKeyPicker();
+  showReport();
+}
+
 function showReport() {
   const results = device?.manager.quickTestResults;
   if (results && results !== importedRun) {
@@ -113,6 +150,14 @@ function showReport() {
   el('Hint').textContent = (results ? 'Dernier test rapide importé. ' : '') +
     'Vérifiez les résultats et complétez les contrôles effectués en magasin.';
   el('Measure').hidden = !device || device.model === 'VR2';
+  el('XboxSummary').hidden = !xbox?.measured;
+  el('Back').hidden = !xbox;
+  el('Title').textContent = 'Rapport SAV · ' + (xbox ? 'Xbox' : 'Manette');
+  if (xbox) {
+    el('Source').textContent = xbox.measured ? 'Relevés Xbox · Vérifiez le modèle et renseignez le numéro de série.' : 'Xbox · Saisie manuelle sans connexion';
+    el('XboxSummary').textContent = [...xbox.measures, ...xbox.warnings].join('\n');
+    el('Hint').textContent = 'Confirmez les résultats proposés. Les contrôles incomplets ou à vérifier restent « Non testé ». Choisissez « Défaut » pour préciser les touches en panne.';
+  }
   bootstrap.Modal.getOrCreateInstance(el('Modal')).show();
 }
 
@@ -165,7 +210,7 @@ async function download() {
     const pdf = await createSavPdf({
       date, reference, product, store: value('Store'), agent: value('Agent'),
       model: value('Model'), serial: value('Serial'), battery: battery(),
-      connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
+      xbox: xbox?.measured ? xbox.measures : null, connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
       decision: value('Decision'), action: value('Action'),
       failures: failures(),
       rows: Object.entries(checks).map(([key, title]) => [title, value(key)])
@@ -184,7 +229,8 @@ async function download() {
   }
 }
 
-export function initSavReport() {
+function buildChecks() {
+  el('Checks').replaceChildren();
   for (const [key, title] of Object.entries(checks)) {
     const label = document.createElement('label');
     label.className = 'col-md-6 d-flex justify-content-between align-items-center gap-1 small';
@@ -196,9 +242,14 @@ export function initSavReport() {
     label.append(select);
     el('Checks').append(label);
   }
+}
+
+export function initSavReport() {
+  buildChecks();
   buildKeyPicker();
   el('Checks').onchange = event => {
-    if (event.target === el('buttons')) buildKeyPicker();
+    if (xbox) manualChecks.add(event.target.id.slice(3));
+    if (xbox || event.target === el('buttons')) buildKeyPicker();
     updateFailures();
   };
   el('Keys').onchange = updateFailures;
@@ -218,11 +269,21 @@ export function initSavReport() {
   el('Modal').addEventListener('show.bs.modal', () => {
     el('Modal').querySelector('.modal-body').scrollTop = 0;
   });
+  el('Modal').addEventListener('hidden.bs.modal', () => {
+    if (xbox) xbox.back();
+  });
   el('Manual').onclick = el('Open').onclick = showReport;
   el('Read').onclick = capture;
   el('Download').onclick = download;
   el('Clear').onclick = () => {
     if (!confirm('Effacer ce dossier et les résultats du test rapide ?')) return;
+    if (xbox) {
+      const { reset, back } = xbox;
+      reset();
+      el('Modal').addEventListener('hidden.bs.modal', back, { once: true });
+      bootstrap.Modal.getInstance(el('Modal')).hide();
+      return;
+    }
     if (device) {
       device.manager.quickTestResults = undefined;
       device.manager.quickTestPresses = null;

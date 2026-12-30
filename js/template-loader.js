@@ -82,6 +82,8 @@ export async function loadAllTemplates() {
   const edgeProgressModalHtml = await loadTemplate('edge-progress-modal');
   const edgeModalHtml = await loadTemplate('edge-modal');
   const donateModalHtml = await loadTemplate('donate-modal');
+  const xboxArt = await loadSvgAsset('xbox.svg');
+  const xboxModalHtml = (await loadTemplate('xbox-modal')).replace('<!-- xbox-art -->', () => xboxArt);
   const savModalHtml = await loadTemplate('sav-modal');
   const quickTestModalHtml = await loadTemplate('quick-test-modal');
   const calibrationHistoryModalHtml = await loadTemplate('calibration-history-modal');
@@ -89,6 +91,6 @@ export async function loadAllTemplates() {
   // Create modals container
   const modalsContainer = document.createElement('div');
   modalsContainer.id = 'modals-container';
-  modalsContainer.innerHTML = faqModalHtml + popupModalHtml + finetuneModalHtml + calibCenterModalHtml + welcomeModalHtml + autoCalibCenterModalHtml + rangeModalHtml + edgeProgressModalHtml + edgeModalHtml + donateModalHtml + savModalHtml + quickTestModalHtml + calibrationHistoryModalHtml;
+  modalsContainer.innerHTML = faqModalHtml + popupModalHtml + finetuneModalHtml + calibCenterModalHtml + welcomeModalHtml + autoCalibCenterModalHtml + rangeModalHtml + edgeProgressModalHtml + edgeModalHtml + donateModalHtml + savModalHtml + xboxModalHtml + quickTestModalHtml + calibrationHistoryModalHtml;
   document.body.appendChild(modalsContainer);
 }

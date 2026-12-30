@@ -19,6 +19,7 @@ import { show_calibration_history_modal } from './modals/calibration-history-mod
 import { load_stats, hide_stats } from './stats-tab.js';
 import { init_live_info, start_live_info, stop_live_info } from './live-info.js';
 import { FinetuneHistory } from './finetune-history.js';
+import { initXbox } from './xbox.js';
 import { initSavReport, setSavDevice } from './sav-report.js';
 import * as theme from './theme.js'
 
@@ -118,6 +119,7 @@ function gboot() {
 
     await loadAllTemplates();
     initSavReport();
+    initXbox();
 
     initAnalyticsApi(app); // init just with gu for now
     lang_init(app, handleLanguageChange, show_welcome_modal);
@@ -145,7 +147,8 @@ function gboot() {
   }
 
   if (!("hid" in navigator)) {
-    $("#offlinebar").hide();
+    $("#offlinebar").show();
+    $("#btnconnect").hide();
     $("#onlinebar").hide();
     $("#missinghid").show();
     return;
@@ -510,6 +513,7 @@ function disconnectSync() {
 }
 
 async function handleDisconnectedDevice(e) {
+  if (!controller) return;
   la("disconnected");
   console.log("Disconnected: " + e.device.productName)
   await disconnect();
