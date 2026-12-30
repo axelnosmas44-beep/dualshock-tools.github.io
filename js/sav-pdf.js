@@ -1,5 +1,6 @@
 // Use the self-contained ES build so Rollup does not need a CommonJS plugin.
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib/dist/pdf-lib.esm.min.js';
+import savenayLogo from '../assets/easycash-savenay.png';
 
 const ink = rgb(.08, .14, .21);
 const muted = rgb(.28, .34, .41);
@@ -71,13 +72,19 @@ export async function createSavPdf(data) {
   }
   const date = data.date.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
   doc.setTitle('Rapport SAV • Manette');
+  const isSavenay = data.store?.toLowerCase().replace(/\s+/g, '') === 'easycashsavenay';
+  const logo = isSavenay ? await doc.embedPng(savenayLogo) : null;
   function addPage() {
     page = doc.addPage([595, height]);
-    box(margin, 32, 4, 39, red);
-    text(data.store || 'Service après-vente', 54, 42, 11, bold, red, 300);
-    text('Rapport SAV  /  Manette', 54, 68, 23, bold);
-    text('ÉDITÉ LE', 557, 43, 8, bold, muted, 175, true);
-    text(date, 557, 62, 11, bold, ink, 175, true);
+    if (logo) {
+      const size = logo.scaleToFit(168, 75);
+      page.drawImage(logo, { x: 25, y: height - 48 - size.height / 2, ...size });
+    } else {
+      text(data.store || 'Service après-vente', margin, 54, 12, bold, red, 143);
+    }
+    text('Rapport SAV  /  Manette', 201, 56, 19, bold, ink, 226);
+    text('ÉDITÉ LE', 557, 42, 8, bold, muted, 118, true);
+    text(date, 557, 59, 11, bold, ink, 118, true);
     box(margin, 88, width);
     box(margin, 793, width);
     text('Dossier  ' + (data.reference || 'non renseigné'), margin, 811, 9, bold, ink, 300);

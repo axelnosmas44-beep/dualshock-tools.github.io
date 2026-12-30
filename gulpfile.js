@@ -71,6 +71,15 @@ async function scripts() {
     input: paths.src.js.entry,
     plugins: [
       nodeResolve(),
+      {
+        name: 'inline-png',
+        async load(id) {
+          if (!id.endsWith('.png')) return null;
+          // Keep the PDF header available in the standalone offline build.
+          const bytes = await fs.readFile(id, 'base64');
+          return `export default "${bytes}";`;
+        }
+      },
       ...(isProduction ? [
         rollupTerser({
           compress: {
@@ -299,7 +308,7 @@ function assets() {
 
 // Watch task
 function watch() {
-  gulp.watch(paths.src.js.all, scripts);
+  gulp.watch([paths.src.js.all, 'assets/easycash-savenay.png'], scripts);
   gulp.watch(paths.src.scss, styles);
   gulp.watch([paths.src.html.main, paths.src.html.templates], gulp.series(html, templates));
   gulp.watch(paths.src.lang, languages);
