@@ -59,6 +59,9 @@ export class QuickTestModal {
       this.controller.quickTestResults = Object.fromEntries(this.controller.getSupportedQuickTests().map(id => [
         id, this.state.skippedTests.includes(id) ? null : this.state[id]
       ]));
+      // A missed press alone cannot distinguish an untested key from a faulty one.
+      this.controller.quickTestPresses = this.controller.quickTestResults.buttons === false
+        ? { ...this.tests.buttons.pressCount } : null;
       // Clean up any active tests BEFORE destroying the instance
       TEST_SEQUENCE.forEach(testType => this.tests[testType].stop?.());
 

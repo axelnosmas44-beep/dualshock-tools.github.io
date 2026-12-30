@@ -14,6 +14,52 @@ let device = null;
 let importedRun;
 let positions = '';
 
+const keyNames = {
+  cross: 'Croix', circle: 'Rond', triangle: 'Triangle', square: 'Carré',
+  l1: 'L1', r1: 'R1', l2: 'L2', r2: 'R2', l3: 'L3', r3: 'R3',
+  up: 'Haut', down: 'Bas', left: 'Gauche', right: 'Droite',
+  create: 'Create', options: 'Options', ps: 'PS', touchpad: 'Clic du pavé', mute: 'Sourdine'
+};
+
+function buildKeyPicker() {
+  const presses = device?.manager.quickTestPresses;
+  const ds4 = device?.model === 'DS4';
+  el('Keys').replaceChildren();
+  el('PressHint').textContent = presses
+    ? 'Le chiffre indique les appuis détectés pendant le test. Zéro peut aussi signifier que la touche n’a pas été essayée. Sélectionnez les défauts confirmés.'
+    : 'Sélectionnez les touches en panne pour les nommer dans le PDF.';
+  for (const [key, name] of Object.entries(keyNames)) {
+    if (ds4 && key === 'mute') continue;
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.autocomplete = 'off';
+    input.id = 'savKey-' + key;
+    input.className = 'btn-check';
+    input.value = key === 'create' ? (ds4 ? 'Share' : device ? 'Create' : 'Share / Create') : name;
+    const label = document.createElement('label');
+    label.htmlFor = input.id;
+    label.className = 'btn btn-sm btn-outline-danger';
+    label.textContent = input.value + (presses ? ' · ' + (presses[key] || 0) : '');
+    el('Keys').append(input, label);
+  }
+}
+
+// The preview and PDF use the same list, based on the latest operator choices.
+function failures() {
+  const keys = Array.from(el('Keys').querySelectorAll(':checked'), input => input.value);
+  return Object.entries(checks)
+    .filter(([id]) => value(id) === 'Défaut')
+    .map(([id, name]) => id === 'buttons' && keys.length
+      ? name + ' (' + keys.join(', ') + ')' : name);
+}
+
+function updateFailures() {
+  const list = failures();
+  el('Failures').hidden = !list.length;
+  el('FailureList').textContent = list.join(' • ');
+  el('ButtonDetails').hidden = value('buttons') !== 'Défaut';
+}
+
 function resetDraft() {
   for (const id of ['Case', 'Agent', 'Issue', 'Notes']) el(id).value = '';
   el('Model').value = device?.name || '';
@@ -23,6 +69,7 @@ function resetDraft() {
   el('Positions').textContent = positions = '';
   el('Error').textContent = '';
   importedRun = undefined;
+  buildKeyPicker();
   for (const key of Object.keys(checks)) el(key).selectedIndex = 0;
   if (device?.model === 'DS4') {
     el('adaptive').selectedIndex = 3;
@@ -55,7 +102,9 @@ function showReport() {
       el(key).selectedIndex = result === true ? 1 : result === false ? 2 : 0;
     }
     importedRun = results;
+    buildKeyPicker();
   }
+  updateFailures();
   el('Source').textContent = device ? 'Connexion USB · Batterie ' + battery() :
     'Saisie manuelle sans connexion. Téléchargez le rapport avant de connecter une manette.';
   el('Hint').textContent = (results ? 'Dernier test rapide importé. ' : '') +
@@ -88,6 +137,7 @@ async function download() {
       model: value('Model'), serial: value('Serial'), battery: battery(),
       connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
       decision: value('Decision'), action: value('Action'),
+      failures: failures(),
       rows: Object.entries(checks).map(([key, title]) => [title, value(key)])
     });
     const link = document.createElement('a');
@@ -116,6 +166,12 @@ export function initSavReport() {
     label.append(select);
     el('Checks').append(label);
   }
+  buildKeyPicker();
+  el('Checks').onchange = event => {
+    if (event.target === el('buttons')) buildKeyPicker();
+    updateFailures();
+  };
+  el('Keys').onchange = updateFailures;
   el('Modal').addEventListener('show.bs.modal', () => {
     el('Modal').querySelector('.modal-body').scrollTop = 0;
   });
@@ -124,7 +180,10 @@ export function initSavReport() {
   el('Download').onclick = download;
   el('Clear').onclick = () => {
     if (!confirm('Effacer ce dossier et les résultats du test rapide ?')) return;
-    if (device) device.manager.quickTestResults = undefined;
+    if (device) {
+      device.manager.quickTestResults = undefined;
+      device.manager.quickTestPresses = null;
+    }
     resetDraft();
     showReport();
   };

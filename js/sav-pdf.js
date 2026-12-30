@@ -41,7 +41,7 @@ export async function createSavPdf(data) {
     text(n, margin, top, 10, bold, red);
     text(title, 62, top, 13, bold);
   }
-  function wrap(value) {
+  function wrap(value, font = regular, size = 10, max = width - 8) {
     const lines = [];
     for (const paragraph of (value || 'Non renseigné').split('\n')) {
       if (!paragraph.trim()) {
@@ -51,13 +51,13 @@ export async function createSavPdf(data) {
       let line = '';
       for (const word of clean(paragraph).trim().split(/ +/)) {
         const candidate = line ? line + ' ' + word : word;
-        if (regular.widthOfTextAtSize(candidate, 10) <= width - 8) {
+        if (font.widthOfTextAtSize(candidate, size) <= max) {
           line = candidate;
         } else {
           if (line) lines.push(line);
           line = '';
           for (const char of word) {
-            if (regular.widthOfTextAtSize(line + char, 10) > width - 8) {
+            if (font.widthOfTextAtSize(line + char, size) > max) {
               lines.push(line);
               line = '';
             }
@@ -89,7 +89,7 @@ export async function createSavPdf(data) {
   field('MODÈLE', data.model, 38, 154, 180);
   field('N° DE SÉRIE', data.serial, 236, 154, 157);
   field('BATTERIE', data.battery, 415, 154, 142);
-  box(margin, 191, width);
+
   const extra = [];
   function paragraph(title, value, top, limit) {
     const lines = wrap(value);
@@ -101,30 +101,41 @@ export async function createSavPdf(data) {
       if (line) text(line, margin, top + i * 14, 10, regular, value ? ink : muted);
     });
   }
-  section('01', 'Panne signalée', 217);
-  paragraph('Panne signalée', data.issue, 238, 4);
-  section('02', 'Contrôles en magasin', 309);
   const count = status => data.rows.filter(row => row[1] === status).length;
-  const failures = count('Défaut');
+  const failures = data.failures.length;
   const tested = count('Conforme') + failures;
-  text(tested + (tested === 1 ? ' réalisé' : ' réalisés') + '   /   ' + failures + ' en défaut', 557, 309, 10, bold,
+  const message = failures ? data.failures.join('  •  ') : tested
+    ? 'Aucun défaut relevé sur les fonctions testées.' : 'Aucun contrôle réalisé.';
+  const lines = wrap(message, bold, 11, width - 28);
+  const summaryHeight = 32 + 14 * lines.length;
+  const accent = failures ? red : muted;
+  box(margin, 186, width, summaryHeight, failures ? rgb(1, .94, .94) : pale);
+  box(margin, 186, 3, summaryHeight, accent);
+  text(failures ? 'FONCTIONS EN DÉFAUT' : 'BILAN DES CONTRÔLES', 51, 202, 9, bold, accent);
+  lines.forEach((line, i) => text(line, 51, 219 + i * 14, 11, bold, ink, width - 28));
+
+  const issueTop = 207 + summaryHeight;
+  section('01', 'Panne signalée', issueTop);
+  paragraph('Panne signalée', data.issue, issueTop + 18, Math.floor((334 - issueTop) / 14));
+  section('02', 'Contrôles en magasin', 348);
+  text(tested + (tested === 1 ? ' réalisé' : ' réalisés') + '   /   ' + failures + ' en défaut', 557, 348, 10, bold,
     failures ? red : muted, 245, true);
   data.rows.forEach(([name, status], i) => {
-    const top = 324 + Math.floor(i / 2) * 24;
+    const top = 359 + Math.floor(i / 2) * 22;
     const x = margin + (i % 2) * 266;
-    if (i % 4 < 2) box(x, top, 253, 24, pale);
-    text(name, x + 7, top + 16, 10, regular, ink, 140);
+    if (i % 4 < 2) box(x, top, 253, 22, pale);
+    text(name, x + 7, top + 15, 10, regular, ink, 140);
     const color = status === 'Défaut' ? red : status === 'Conforme' ? green : muted;
-    text(status, x + 246, top + 16, 9, bold, color, 91, true);
+    text(status, x + 246, top + 15, 9, bold, color, 91, true);
   });
-  box(margin, 470, width);
-  text('Position des sticks', margin, 492, 10, bold);
-  text(data.positions || 'Non relevée', 557, 492, 10, bold, ink, 365, true);
-  text('Relevé instantané des axes. Cette mesure seule ne permet pas de confirmer une dérive.', margin, 508, 9, regular, muted);
-  section('03', 'Décision du magasin', 544);
-  box(margin, 557, width, 54, pale);
-  field('CONCLUSION', data.decision, 49, 575, 240);
-  field('SUITE À DONNER', data.action, 312, 575, 230);
+  box(margin, 492, width);
+  text('Position des sticks', margin, 510, 10, bold);
+  text(data.positions || 'Non relevée', 557, 510, 10, bold, ink, 365, true);
+  text('Relevé instantané des axes. Cette mesure seule ne permet pas de confirmer une dérive.', margin, 525, 9, regular, muted);
+  section('03', 'Décision du magasin', 550);
+  box(margin, 563, width, 50, pale);
+  field('CONCLUSION', data.decision, 49, 581, 240);
+  field('SUITE À DONNER', data.action, 312, 581, 230);
   text('Observations et interventions', margin, 635, 11, bold);
   paragraph('Observations et interventions', data.notes, 655, 7);
   text('Visa du vendeur', margin, 771, 9, bold, muted);
