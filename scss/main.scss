@@ -297,3 +297,71 @@ dl.row {
   .active-key { fill: #58adff !important; }
 }
 #xbModal #xbKeys span:nth-child(17) { grid-column: 1 / -1; }
+
+#xbDashboard, #xbQuickModal {
+  #xbTriggers progress { width: 100%; display: block; height: .75rem; accent-color: var(--bs-primary); }
+  #xbTriggers > div { min-width: 0; width: 50%; }
+  #xbKeys { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .35rem; }
+  #xbKeys span { background: var(--bs-tertiary-bg); border-radius: .25rem; padding: .25rem .1rem; text-align:center; font-size:.875rem; }
+  #xbKeys .seen { background-color: #7ecbff; color: #0b3050; }
+  #xbKeys .active-key { background-color: #1a237e; color: #fff; }
+  #xbKeys .rapid { outline: 2px solid #e6a233; }
+  #xbDials { max-width: 100%; height: auto; }
+  #xbDialCard pre { font-size: .9rem; margin-bottom: .65rem; }
+  #xbDialCard [id^="xbStats"] { white-space: pre-line; font-variant-numeric: tabular-nums; }
+  .xb-warn { color: var(--bs-warning-text-emphasis); }
+  #xbRestHint:empty, [data-control="RestHint"]:has(#xbRestHint:empty) { display:none; }
+  #xbRawButtons td:not(:first-child) { font-family: var(--bs-font-monospace); }
+  @media(max-width: 460px) {
+    .container { padding: 0; --bs-gutter-x: 1rem; }
+    #xbMain > .row { --bs-gutter-x: 1rem; }
+    #xbDialCard label, #xbKeys span { font-size: .78rem; }
+    .nav-link { padding-inline: .5rem; }
+    #xbReport, #xbDisconnect { font-size: .87rem; }
+  }
+}
+
+#xbXboxArt {
+  max-width: 410px;
+  margin: 0 auto;
+  svg { width: 100%; height: auto; }
+  svg [style*="stroke:"] { stroke: #2e9eda !important; stroke-width: 7px !important; }
+  svg [style*="fill:#"] { fill: var(--bs-body-bg) !important; }
+  svg #xb-shell, svg #xb-dpad-dish, svg [id$="-border"] { stroke: #7ecbff !important; }
+  svg text, svg text[style] {
+    fill: #0b3050 !important;
+    paint-order: stroke;
+    stroke: #f0f8ff;
+    stroke-width: 6px;
+  }
+  svg path:not([id]):not([style*="stroke:"]) { fill: #2e9eda !important; }
+  svg .seen, svg .seen[style] { fill: #7ecbff !important; }
+  svg .active-key, svg .active-key[style] { fill: #1a237e !important; }
+  svg > text[style] { transform: translateY(9px); }
+  svg [id$="-impulse"] { stroke: #2e9eda; stroke-width: 6px; }
+}
+
+
+body:has(#xbDashboard:not([hidden])) {
+  padding-bottom: 0 !important;
+  footer.fixed-bottom { position: static; margin-top: 1rem; }
+}
+#xbDashboard {
+  #xbDevice { overflow-wrap: anywhere; }
+  #xbRawButtons td { white-space: nowrap; }
+  #xbDebug .card-body { overflow-x: auto; }
+  @media(min-width: 768px) and (max-height: 880px) {
+    > .vstack > br { display: none; }
+    > .vstack > .mb-3 { margin-bottom: .5rem !important; }
+    .nav-tabs { margin-bottom: .65rem !important; }
+    #xbMain .card-body { padding: .65rem 1rem; }
+    #xbMain .my-3 { margin-block: .6rem !important; }
+    #xbXboxArt { max-width: min(390px, 44vh); }
+    #xbMain .vstack { gap: .35rem !important; padding-block: 0 !important; }
+    #xbDialCard pre { margin-bottom: .3rem; }
+  }
+}
+[data-bs-theme="dark"] #xbDashboard .btn-outline-secondary,
+[data-bs-theme="dark"] #xbQuickModal .btn-outline-secondary {
+  --bs-btn-color: #c3cbd3;
+}

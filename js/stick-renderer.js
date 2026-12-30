@@ -13,6 +13,7 @@ export const CIRCULARITY_DATA_SIZE = 48; // Number of angular positions to sampl
  * @param {number} stick_y - Current stick Y position (-1 to 1)
  * @param {Object} opts - Options object
  * @param {number[]|null} opts.circularity_data - Array of circularity test data
+ * @param {number|null} opts.errorPercent - Override the RMS label, or hide it with null
  * @param {boolean} opts.enable_zoom_center - Whether to apply center zoom transformation
  * @param {boolean} opts.highlight - Whether to highlight the stick position
  */
@@ -42,11 +43,11 @@ export function draw_stick_dial(ctx, center_x, center_y, sz, stick_x, stick_y, o
 
     // Draw circularity visualization if data provided
     if (circularity_data?.length > 0) {
-        const MAX_N = CIRCULARITY_DATA_SIZE;
+        const MAX_N = circularity_data.length;
 
         for(let i = 0; i < MAX_N; i++) {
             const kd = circularity_data[i];
-            const kd1 = circularity_data[(i+1) % CIRCULARITY_DATA_SIZE];
+            const kd1 = circularity_data[(i+1) % MAX_N];
             if (kd === undefined || kd1 === undefined) continue;
             const ka = i * Math.PI * 2 / MAX_N;
             const ka1 = ((i+1)%MAX_N) * 2 * Math.PI / MAX_N;
@@ -71,8 +72,8 @@ export function draw_stick_dial(ctx, center_x, center_y, sz, stick_x, stick_y, o
     }
 
     // Draw circularity error text if enough data provided
-    if (circularity_data?.filter(n => n > 0.3).length > 10) {
-        const circularityError = calculateCircularityError(circularity_data);
+    if (opts.errorPercent !== null && circularity_data?.filter(n => n > 0.3).length > 10) {
+        const circularityError = opts.errorPercent ?? calculateCircularityError(circularity_data);
 
         ctx.fillStyle = colorMode === 'dark' ? '#2b3035' : '#ffffff';
         ctx.strokeStyle = colorMode === 'dark' ? '#9fa2a4' : '#000000';

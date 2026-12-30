@@ -2,10 +2,16 @@
 
 1. Sur le PC, ouvrez la page dans Chrome ou Edge. Branchez une seule manette avec un câble USB de données. Cliquez sur **Tester une manette Xbox**, puis appuyez sur A.
 2. Vérifiez la manette sélectionnée et choisissez son modèle. Windows peut donner le même nom à plusieurs modèles. Si plusieurs manettes sont visibles, sélectionnez celle du client et vérifiez que les touches correspondent au dessin.
-3. Appuyez lentement sur les 16 commandes, y compris les clics des sticks. Surveillez les compteurs. Pressez les gâchettes à fond sans oublier de les relâcher. Vérifiez les butées réglables des modèles Elite avant de conclure à une course réduite.
-4. Faites deux tours lents en butée avec chaque stick. Faites revenir les sticks au centre. Posez la manette et cliquez sur **Mesurer la dérive au repos**. Ne touchez plus la manette pendant trois secondes. Gardez cette fenêtre active.
+3. Ouvrez **Test rapide** ou utilisez les contrôles de la page **Diagnostic**. Appuyez lentement sur les 16 commandes, y compris les clics des sticks. Surveillez les compteurs. Pressez les gâchettes à fond sans oublier de les relâcher. Vérifiez les butées réglables des modèles Elite avant de conclure à une course réduite.
+4. Dans **Infos Joystick**, sélectionnez **Vérifier la circularité**. Faites deux tours lents en butée avec chaque stick. Faites revenir les sticks au centre. Posez la manette et cliquez sur **Mesurer la dérive au repos**. Ne touchez plus la manette pendant trois secondes. Gardez cette fenêtre active.
 5. Si le test de vibrations est disponible, lancez-le et indiquez si vous avez ressenti les vibrations. Vous pouvez refaire les mesures sans effacer vos saisies avec **Refaire les tests**.
 6. Ouvrez **Rapport SAV (PDF)**. Scannez le code produit, relevez le numéro de série et vérifiez les résultats. Pour un groupe en défaut, sélectionnez les touches concernées. Complétez la décision et téléchargez le PDF avant de quitter. **Nouvelle manette** efface le dossier et les mesures. Après une déconnexion, les résultats restent consultables sans être associés à la prochaine manette.
+
+## Afficher les mesures
+
+- **Normal** montre les positions des deux sticks. Les valeurs LX et LY correspondent au stick gauche, RX et RY au stick droit.
+- **Zoom ×10** agrandit les mouvements près du centre. **Vérifier la circularité** colore les secteurs parcourus et affiche le même écart moyen que le PDF à partir de 90 % de couverture. Le changement de vue conserve les relevés.
+- **Debug** donne la valeur actuelle de chaque commande, son maximum et le nombre d’appuis. **Rapport SAV (PDF)** reprend les mesures de la session en cours, y compris depuis le test rapide.
 
 ## Interpréter le rapport
 
