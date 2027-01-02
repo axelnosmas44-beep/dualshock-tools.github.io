@@ -1,3 +1,4 @@
+import { createBatteryPanel } from './sav-battery.js';
 import { createSavPdf } from './sav-pdf.js';
 import { encodeProduct, previewProduct } from './sav-barcode.js';
 
@@ -19,6 +20,7 @@ const value = id => el(id).value.trim();
 let device = null;
 let importedRun;
 let positions = '';
+let power, focusPower = false;
 
 const keyNames = {
   cross: 'Croix', circle: 'Rond', triangle: 'Triangle', square: 'Carré',
@@ -60,12 +62,14 @@ function buildKeyPicker(importKeys = false) {
 // The preview and PDF use the same list, based on the latest operator choices.
 function failures() {
   const keys = Array.from(el('Keys').querySelectorAll(':checked'), input => input.value);
-  return Object.entries(checks)
+  const failed = Object.entries(checks)
     .filter(([id]) => value(id) === 'Défaut')
     .map(([id, name]) => {
       const chosen = diagnostic ? keys.filter(k => groups[id]?.includes(diagnostic.names.indexOf(k))) : id === 'buttons' ? keys : [];
       return chosen.length ? (diagnostic ? 'Touches' : name) + ' (' + chosen.join(', ') + ')' : name;
     });
+  if (value('PowerVerdict') === 'Défaut' && value('PowerMode') !== 'none') failed.push('Batterie');
+  return failed;
 }
 
 function updateFailures() {
@@ -76,6 +80,7 @@ function updateFailures() {
 }
 
 function resetDraft() {
+  power.reset();
   for (const id of ['Product', 'Case', 'Agent', 'Issue', 'Notes']) el(id).value = '';
   el('Format').selectedIndex = 0;
   updateProduct();
@@ -99,16 +104,18 @@ export function setSavDevice(manager, name, serial) {
   if (!device && !manager) return;
   const model = manager?.getModel();
   device = manager ? { manager, model, name, serial: model === 'DS4' ? '' : serial?.replace(/[\0\uFFFD]/g, '').trim() } : null;
-  el('Open').disabled = !device;
+  el('PowerOpen').disabled = el('Open').disabled = !device;
   resetDraft();
 }
 
-function battery() {
+function batterySource() {
   const manager = device?.manager;
-  if (!manager?.lastRawInput) return 'Non relevée';
-  const { charge_level, is_error, is_charging } = manager.batteryStatus;
-  if (is_error || !Number.isFinite(charge_level)) return 'Indisponible';
-  return charge_level + ' %' + (is_charging ? ' en charge' : '');
+  return {
+    status: manager?.lastRawInput ? manager.batteryStatus : null,
+    history: manager?.currentController?.batteryHistory,
+    millivolts: manager?.currentController?.batteryMillivolts,
+    ps3: diagnostic?.readCharge?.(), family: diagnostic?.family
+  };
 }
 
 export function clearPadReport() {
@@ -139,10 +146,12 @@ export function openPadReport(data) {
   }
   if (data.sixaxis && !manualChecks.has('haptic')) el('haptic').selectedIndex = 3;
   buildKeyPicker(true);
-  showReport();
+  showReport(data.focusBattery);
 }
 
-function showReport() {
+function showReport(batteryFirst = false) {
+  focusPower = batteryFirst === true;
+  power.start();
   const results = device?.manager.quickTestResults;
   if (results && results !== importedRun) {
     for (const [key, result] of Object.entries(results)) {
@@ -153,7 +162,7 @@ function showReport() {
     buildKeyPicker();
   }
   updateFailures();
-  el('Source').textContent = device ? 'Connexion USB · Batterie ' + battery() :
+  el('Source').textContent = device ? 'Connexion USB · ' + device.name :
     'Saisie manuelle sans connexion. Téléchargez le rapport avant de connecter une manette.';
   el('Hint').textContent = (results ? 'Dernier test rapide importé. ' : '') +
     'Vérifiez les résultats et complétez les contrôles effectués en magasin.';
@@ -210,6 +219,14 @@ async function download() {
     focusProduct();
     return;
   }
+  const evaluation = power.render();
+  if (evaluation.error) {
+    power.reveal();
+    el('Error').textContent = evaluation.error;
+    return;
+  }
+  const rows = Object.entries(checks).map(([key,title]) => [title,value(key)]);
+  if (evaluation.verdict !== 'Non testé') rows.push(['Batterie', evaluation.verdict]);
   el('Download').disabled = true;
   el('Error').textContent = '';
   try {
@@ -217,11 +234,11 @@ async function download() {
     const reference = value('Case');
     const pdf = await createSavPdf({
       date, reference, product, store: value('Store'), agent: value('Agent'),
-      model: value('Model'), serial: value('Serial'), battery: battery(),
+      model: value('Model'), serial: value('Serial'), battery: evaluation.charge, evaluation,
       diagnostic: diagnostic?.measured ? { family: diagnostic.family, measures: diagnostic.measures } : null, connected: !!device, positions, issue: value('Issue'), notes: value('Notes'),
       decision: value('Decision'), action: value('Action'),
       failures: failures(),
-      rows: Object.entries(checks).map(([key, title]) => [title, value(key)])
+      rows
     });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
@@ -253,6 +270,9 @@ function buildChecks() {
 }
 
 export function initSavReport() {
+  power = createBatteryPanel(batterySource, updateFailures);
+  el('PowerPanel').oninput = () => { el('Error').textContent = ''; };
+  el('PowerOpen').onclick = () => showReport(true);
   buildChecks();
   buildKeyPicker();
   el('Checks').onchange = event => {
@@ -278,15 +298,17 @@ export function initSavReport() {
   };
   el('Modal').addEventListener('shown.bs.modal', () => {
     updateProduct();
-    focusProduct();
+    if (focusPower) power.reveal();
+    else focusProduct();
   });
   el('Modal').addEventListener('show.bs.modal', () => {
     el('Modal').querySelector('.modal-body').scrollTop = 0;
   });
   el('Modal').addEventListener('hidden.bs.modal', () => {
+    power.stop();
     if (diagnostic) diagnostic.back();
   });
-  el('Manual').onclick = el('Open').onclick = showReport;
+  el('Manual').onclick = el('Open').onclick = () => showReport();
   el('Read').onclick = capture;
   el('Download').onclick = download;
   el('Clear').onclick = () => {

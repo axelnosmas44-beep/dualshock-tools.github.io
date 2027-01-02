@@ -1,5 +1,7 @@
 'use strict';
 
+import { readBatteryHistory } from '../sav-battery.js';
+
 import BaseController from './base-controller.js';
 import { 
   sleep, 
@@ -622,6 +624,7 @@ class DS5Controller extends BaseController {
     if (!this.telemetryDecoder) return null;
     const telemetry = await this.readTelemetry();
     if (!telemetry) return null;
+    this.batteryHistory = readBatteryHistory(telemetry);
     const items = this.telemetryDecoder(telemetry);
 
     return items;
@@ -632,6 +635,7 @@ class DS5Controller extends BaseController {
     const live = (id, key, value) => items.push({ id, key, value, cat: "battery", isExtra: true });
 
     const millivolts = await this.getBatteryVoltage();
+    this.batteryMillivolts = millivolts;
     if (millivolts !== null)
       live("battery-voltage", l("Voltage"), (millivolts / 1000).toFixed(2) + " V");
 

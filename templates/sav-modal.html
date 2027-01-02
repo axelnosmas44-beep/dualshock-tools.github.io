@@ -35,6 +35,56 @@
           <label class="col-sm-6">N° de série<input class="form-control" id="savSerial" maxlength="40" placeholder="À relever sur la manette" autocomplete="off"></label>
           <label class="col-12">Panne signalée<textarea class="form-control" id="savIssue" rows="2" maxlength="300" autocomplete="off"></textarea></label>
         </div>
+        <details id="savPowerPanel" class="border rounded-3 mt-3">
+          <summary class="p-3" id="savPowerToggle">
+            <span class="fw-semibold"><i class="fas fa-battery-three-quarters me-2" aria-hidden="true"></i>Santé de la batterie</span>
+            <span id="savPowerSummary" class="small text-body-secondary ms-2"></span>
+          </summary>
+          <div class="px-3 pb-3">
+            <div class="p-3 rounded-2 mb-3 power-reading">
+              <div class="row gy-2 align-items-center">
+                <div class="col-sm-4">
+                  <div class="small text-body-secondary">Charge actuelle</div>
+                  <strong class="fs-5" id="savPowerCharge"></strong>
+                </div>
+                <div class="col-sm-8">
+                  <strong id="savPowerFinding"></strong>
+                  <div class="small" id="savPowerNote"></div>
+                </div>
+              </div>
+              <div class="small border-top mt-2 pt-2" id="savPowerDetails"></div>
+            </div>
+            <div class="row g-2">
+              <label class="col-sm-7">Méthode d’évaluation
+                <select class="form-select form-select-sm" id="savPowerMode">
+                  <option value="auto">Données de la manette</option>
+                  <option value="capacity">Capacité mesurée en mAh</option>
+                  <option value="runtime">Comparaison d’autonomie</option>
+                  <option value="none">Piles ou sans batterie</option>
+                </select>
+              </label>
+              <label class="col-sm-5">Avis du vendeur
+                <select class="form-select form-select-sm" id="savPowerVerdict">
+                  <option>Non testé</option><option>Conforme</option><option>Défaut</option><option hidden>Non applicable</option>
+                </select>
+              </label>
+            </div>
+            <div id="savPowerInputs" hidden>
+              <p class="small text-body-secondary mt-2 mb-2" id="savPowerGuide"></p>
+              <div class="row g-2">
+                <label class="col-sm-6"><span id="savPowerActualLabel"></span>
+                  <input class="form-control" id="savPowerMeasured" type="text" inputmode="decimal" maxlength="9" autocomplete="off">
+                </label>
+                <label class="col-sm-6"><span id="savPowerRefLabel"></span>
+                  <input class="form-control" id="savPowerReference" type="text" inputmode="decimal" maxlength="9" autocomplete="off">
+                </label>
+              </div>
+              <div class="fw-semibold mt-3" id="savPowerResult" role="status"></div>
+              <progress max="100" value="0" class="w-100" id="savPowerBar" aria-label="Comparaison à la référence"></progress>
+              <div class="small" id="savPowerDescription"></div>
+            </div>
+          </div>
+        </details>
         <h2 class="fs-6 mt-3 mb-1">Contrôles</h2>
         <p class="small text-body-secondary mb-2" id="savHint"></p>
         <div class="small border rounded p-2 mb-2" style="white-space: pre-line" id="savXboxSummary" hidden></div>

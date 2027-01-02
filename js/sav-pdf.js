@@ -114,7 +114,7 @@ export async function createSavPdf(data) {
   field('MODE DE SAISIE', data.diagnostic ? 'Diagnostic ' + data.diagnostic.family : data.connected ? 'Manette USB' : 'Sans connexion', 415, 111, 142);
   field('MODÈLE', data.model, 38, 154, 180);
   field('N° DE SÉRIE', data.serial, 236, 154, 157);
-  field('BATTERIE', data.battery, 415, 154, 142);
+  field('CHARGE BATTERIE', data.battery, 415, 154, 142);
 
   const extra = [];
   function paragraph(title, value, top, limit) {
@@ -167,8 +167,20 @@ export async function createSavPdf(data) {
   box(margin, 563, width, 50, pale);
   field('CONCLUSION', data.decision, 49, 581, 240);
   field('SUITE À DONNER', data.action, 312, 581, 230);
-  text('Observations et interventions', margin, 635, 11, bold);
-  paragraph('Observations et interventions', data.notes, 655, 7);
+  const evaluation = data.evaluation;
+  const powerLines = evaluation ? [evaluation.summary, evaluation.detail].filter(Boolean) : [];
+  if (powerLines.length) {
+    text('Batterie', margin, 632, 10, bold);
+    text(powerLines[0], margin + 62, 632, 10, regular, ink, width - 62);
+    if (powerLines[1]) {
+      const wrapped = wrap(powerLines[1], regular, 9, width);
+      powerLines.splice(1,1,...wrapped);
+      wrapped.forEach((line,i) => text(line, margin, 646 + i * 14, 9, regular, muted, width));
+    }
+  }
+  const offset = powerLines.length * 14 + (powerLines.length ? 6 : 0);
+  text('Observations et interventions', margin, 635 + offset, 11, bold);
+  paragraph('Observations et interventions', data.notes, 655 + offset, Math.max(2,7 - powerLines.length));
   text('Visa du vendeur', margin, 771, 9, bold, muted);
   box(120, 772, 151);
   text('Date de suivi', 320, 771, 9, bold, muted);

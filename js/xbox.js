@@ -85,7 +85,7 @@ export function initPadTests() {
     el('RestHint').textContent = message;
     el('Rest').textContent = restLabel;
     el('Rest').disabled = lost || !selected;
-    el('Report').disabled = false;
+    el('Power').disabled = el('Report').disabled = false;
     if (!ps3) dashboard.summary();
   }
   function disconnect() {
@@ -258,7 +258,7 @@ export function initPadTests() {
     if (hasReport && !confirm('Ouvrir une nouvelle connexion et effacer le dossier manuel ?')) return;
     const reader = new Ps3Usb();
     connecting = true;
-    for (const id of ['Usb','Pad','Exit','New','Report']) el(id).disabled = true;
+    for (const id of ['Usb','Pad','Exit','New','Power','Report']) el(id).disabled = true;
     el('UsbHint').textContent = 'Choisissez PLAYSTATION(R)3 Controller et appuyez sur PS.';
     try {
       if (!await reader.open()) {
@@ -272,7 +272,7 @@ export function initPadTests() {
       el('UsbHint').textContent = 'Aucun signal USB direct. Vérifiez le câble ou utilisez la liste du pilote.';
     } finally {
       connecting = false;
-      for (const id of ['Exit','New','Report']) el(id).disabled = false;
+      for (const id of ['Exit','New','Power','Report']) el(id).disabled = false;
       if (!usb) {
         reader.close();
         choices = null;
@@ -296,7 +296,7 @@ export function initPadTests() {
   el('Rest').onclick = () => {
     if (!current()) return;
     sampling = { end: performance.now() + 3000, samples: [[], []] };
-    el('Rest').disabled = el('Report').disabled = true;
+    el('Rest').disabled = el('Power').disabled = el('Report').disabled = true;
     el('RestHint').textContent = 'Mesure en cours…';
     if (!ps3) dashboard.summary();
   };
@@ -373,15 +373,18 @@ export function initPadTests() {
   });
   el('Open').onclick = () => open(false);
   document.getElementById('ps3Open').onclick = () => open(true);
-  el('Report').onclick = () => {
+  el('Power').onclick = () => showReport(true);
+  el('Report').onclick = () => showReport(false);
+  function showReport(focusBattery) {
     hasReport = true;
     if (ps3) modal.hide();
     else stopPolling();
     const data = reportData(run, names);
     openPadReport({
       ...(ps3 ? data : dashboard.guided.report(data)), family, names, checks: ps3 ? ps3Checks : xboxChecks, sixaxis: sixaxis(),
-      model: el('Model').value, measured: !!selected,
+      model: el('Model').value, measured: !!selected, focusBattery,
+      readCharge: () => !lost && usb?.read()?.charge,
       back: () => ps3 ? modal.show() : startPolling(), reset
     });
-  };
+  }
 }

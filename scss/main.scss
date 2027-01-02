@@ -385,3 +385,14 @@ body:has(#xbDashboard:not([hidden])) {
 [data-bs-theme="dark"] #xbQuickModal .btn-outline-secondary {
   --bs-btn-color: #c3cbd3;
 }
+
+#savPowerPanel {
+  scroll-margin-top: .75rem;
+  summary { cursor: pointer; }
+  .power-reading { background: var(--bs-tertiary-bg); }
+  &.power-alert {
+    .power-reading { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+    #savPowerSummary { color: var(--bs-warning-text-emphasis) !important; }
+  }
+  progress { accent-color: var(--bs-primary); height: .7rem; }
+}

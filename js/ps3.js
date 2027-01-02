@@ -17,6 +17,14 @@ export function ps3Compatible(pad) {
 // HIDInputReportEvent.data starts immediately AFTER the report ID.
 // Bit indices for the 17 controls, relative to the first button byte.
 const bits = [14,13,15,12,10,11,8,9,0,3,1,2,4,6,7,5,16];
+// Linux hid-sony.c, byte 30 including the report ID. During charging only
+// the status is reported. Do not silently substitute a full battery.
+export function ps3Charge(code) {
+  if (code === 0xee) return 'En charge';
+  if (code === 0xef) return 'Charge complète';
+  return ['Vide','Très faible','Faible','Moyenne','Élevée','Pleine'][code] ?? null;
+}
+
 export function decodePs3(reportId, data) {
   if (reportId !== 1 || data.byteLength < 48 || data.getUint8(0) === 0xff) return null;
   const byte = i => data.getUint8(i);
@@ -26,7 +34,7 @@ export function decodePs3(reportId, data) {
     return { pressed, value };
   });
   const axes = [5,6,7,8].map(i => (byte(i) - 127.5) / 127.5);
-  return { buttons, axes, id: 'PS3 · USB direct', index: -1, connected: true };
+  return { buttons, axes, charge:ps3Charge(byte(29)), id: 'PS3 · USB direct', index: -1, connected: true };
 }
 
 export class Ps3Usb {
