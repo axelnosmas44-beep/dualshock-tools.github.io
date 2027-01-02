@@ -1,6 +1,6 @@
 # Tester une manette Nintendo en magasin
 
-Ouvrir **SAV Manettes V11.2** dans Chrome ou Edge sur un PC équipé du Bluetooth. Utiliser le fichier HTML autonome téléchargé ou la version web en HTTPS. Depuis l’accueil, cliquer sur **Nintendo**.
+Ouvrir **SAV Manettes V12** dans Chrome ou Edge sur un PC équipé du Bluetooth. Utiliser le fichier HTML autonome téléchargé ou la version web en HTTPS. Depuis l’accueil, cliquer sur **Nintendo**.
 
 ## Connecter une manette
 
@@ -22,7 +22,7 @@ Si la manette reste invisible, vérifier le modèle choisi, fermer les logiciels
 ## Effectuer les contrôles
 
 1. **Touches** — Appuyer puis relâcher trois fois chaque touche, y compris SL et SR sur la tranche des Joy-Con. Un seul appui suffit pour les clics des sticks, les commandes système et GL ou GR. Les touches validées passent au vert. Une fois toutes les touches validées, le test avance automatiquement.
-2. **Sticks** — Faire deux tours complets en butée. Une couverture de 90 % minimum est nécessaire. Poser la manette, lâcher les sticks et cliquer sur **Mesurer au repos** pendant trois secondes. Vérifier la dérive au centre et l’écart de circularité avant de valider. Sur Switch, l’application tente de lire l’étalonnage utilisateur puis celui d’usine. En leur absence et sur Switch 2, les références sont estimées. Confirmer tout écart sur console. L’application ne modifie pas l’étalonnage.
+2. **Sticks** — Faire deux tours complets en butée. Une couverture de 90 % minimum est nécessaire. Poser la manette, lâcher les sticks et cliquer sur **Mesurer au repos** pendant trois secondes. Vérifier la dérive au centre et l’écart de circularité avant de valider. Sur Switch, l’application tente de lire l’étalonnage utilisateur puis celui d’usine. En leur absence et sur Switch 2, les références sont estimées. Confirmer tout écart sur console. Le diagnostic seul ne modifie pas l’étalonnage.
 3. **Mouvement** — Incliner la manette puis la faire pivoter et vérifier séparément les valeurs de l’accéléromètre et du gyroscope sur les trois axes. Ces valeurs sont indicatives.
 4. **Souris** — Sur les Joy-Con 2 uniquement, déplacer la tranche sur une surface mate et vérifier les deux axes.
 5. **Vibrations et voyants** — Lancer chaque commande et vérifier le résultat sur la manette avant de valider. Pour les voyants, vérifier les quatre positions une par une puis ensemble.
@@ -44,3 +44,13 @@ Références techniques consultées pour les formats Bluetooth et les commandes
 - [Joy-Con WebHID](https://github.com/tomayac/joy-con-webhid)
 - [Démonstration Web Bluetooth pour Joy-Con 2](https://github.com/mascii/joy-con-2-web-bluetooth-api-demo)
 - [Rapports Switch 2](https://github.com/ndeadly/switch2_controller_research/blob/master/hid_reports.md) et [commandes Switch 2](https://github.com/ndeadly/switch2_controller_research/blob/master/commands.md)
+
+## Calibration permanente des sticks en V12
+
+Sur Switch première génération uniquement, ouvrir **Calibrer les sticks** après connexion Bluetooth. Sélectionner le côté sur une Pro. Télécharger puis rouvrir le JSON pour vérifier les valeurs, leur empreinte et la correspondance avec la manette. Mesurer au repos deux secondes, puis effectuer deux tours complets. Pour restaurer, choisir une sauvegarde antérieure à la place de la mesure. Chaque opération exige une sauvegarde du réglage en cours et une confirmation explicite.
+
+L’outil relit le type, l’identité et les données de calibration avant l’envoi. Une seule zone utilisateur de 11 octets est visée, à 0x8010 ou 0x801B. Le code contrôle la réponse et relit les octets. Il ne demande aucun effacement de secteur. Un refus ou une interruption impose une vérification sur console. Tester sur matériel de référence avant utilisation SAV. Un recentrage ne corrige pas l’usure physique.
+
+- [Disposition de la mémoire](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering/blob/master/spi_flash_notes.md)
+- [Commandes Bluetooth](https://github.com/dekuNukem/Nintendo_Switch_Reverse_Engineering/blob/master/bluetooth_hid_subcommands_notes.md)
+- [Procédure et restauration](atelier/LIRE-MOI.txt)

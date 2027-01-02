@@ -1,5 +1,5 @@
 import { createXboxDashboard } from './xbox-dashboard.js';
-import { ps3Checks, ps3Names, ps3Compatible, Ps3Usb } from './ps3.js';
+import { ps3Checks, ps3Names, ps3FromDriver, Ps3Usb, Ps3Workshop } from './ps3.js';
 import { compatible, xboxChecks, names as xboxNames, newRun, restStats, pct, reportData } from './xbox-analysis.js';
 import { openPadReport, clearPadReport } from './sav-report.js';
 
@@ -68,9 +68,46 @@ export function initPadTests() {
   }
   let run, selected, lost, sampling, frame, lastTime, choices, active, rendered;
   let hasReport = false;
+  const workshop = location.hostname === '127.0.0.1' && !!document.querySelector('meta[name="sav-winusb"]');
+  el('Workshop').hidden = !workshop;
+  let ps3Signal = false, hintTimer;
+  function showDriverHelp(message) {
+    el('UsbHint').textContent = message;
+    el('Ps3Help').open = true;
+  }
+  function waitForButton() {
+    clearTimeout(hintTimer);
+    const method = usb ? usb.source : 'Pilote du PC';
+    el('UsbHint').textContent = method + ' · Appuyez sur Croix ou Rond pour vérifier les touches.';
+    hintTimer = setTimeout(() => {
+      if (!ps3Signal && !lost && selected && ps3) {
+        showDriverHelp('Aucun appui reçu. Appuyez sur PS puis sur Croix, ou changez de méthode.');
+      }
+    },6000);
+  }
+  function recordButtons(pad,time) {
+    let changed = false;
+    run.buttons.forEach((b,i) => {
+      if (!pad.buttons[i]) return;
+      const before = b.down;
+      b.add(pad.buttons[i],i === 6 || i === 7,time);
+      if (before !== b.down) changed = true;
+    });
+    if (ps3 && changed) {
+      rendered = null;
+      if (!ps3Signal) {
+        ps3Signal = true;
+        clearTimeout(hintTimer);
+        el('Ps3Help').open = false;
+        el('UsbHint').textContent = (usb ? usb.source : 'Pilote du PC') + ' · Appui reçu. Vérifiez chaque touche sur le dessin.';
+        updateStatus();
+      }
+    }
+  }
   function pads() {
     try {
-      return Array.from(navigator.getGamepads()).filter(ps3 ? ps3Compatible : compatible);
+      const list = Array.from(navigator.getGamepads());
+      return ps3 ? list.map(ps3FromDriver).filter(Boolean) : list.filter(compatible);
     } catch {
       return null;
     }
@@ -90,8 +127,11 @@ export function initPadTests() {
   }
   function disconnect() {
     lost = true;
+    clearTimeout(hintTimer);
+    el('Driver').hidden = true;
     if (!ps3) dashboard.connection(selected, lost);
     usb?.close();
+    el('Workshop').disabled = true;
     el('Usb').disabled = true;
     el('UsbHint').textContent = '';
     el('Retry').disabled = true;
@@ -101,13 +141,18 @@ export function initPadTests() {
     el('Pad').disabled = true;
   }
   function reset() {
+    clearTimeout(hintTimer);
+    ps3Signal = false;
+    el('Driver').hidden = true;
+    el('Ps3Help').open = false;
     run = newRun(names);
     usb?.close();
     usb = null;
     choices = selected = rendered = null;
+    el('Workshop').disabled = false;
     el('Usb').disabled = !navigator.hid?.requestDevice;
     el('UsbHint').textContent = el('Usb').disabled ? 'USB direct indisponible. Essayez Chrome ou Edge sur PC.'
-      : 'Utilisez un câble mini-USB ou sélectionnez la manette déjà reconnue ci-dessous.';
+      : 'Branchez le câble mini-USB de données et appuyez sur PS. Si un pilote est installé, choisissez la manette dans la liste.';
     el('Retry').disabled = true;
     lost = hasReport = false;
     if (!ps3) dashboard.reset();
@@ -125,7 +170,11 @@ export function initPadTests() {
     reset();
   }
   function updateStatus() {
-    el('Status').textContent = !ps3 && el('Model').selectedIndex > 0
+    if (ps3) {
+      el('Status').textContent = ps3Signal ? 'Touches actives' : 'Détectée · en attente d’un appui';
+      return;
+    }
+    el('Status').textContent = el('Model').selectedIndex > 0
       ? el('Model').value : 'Connectée · vérifiez le modèle';
   }
   function pick(pad) {
@@ -138,8 +187,10 @@ export function initPadTests() {
       el('Pad').replaceChildren(new Option(pad.id, '-1'));
       el('Pad').disabled = true;
     }
-    el('Usb').disabled = true;
-    el('UsbHint').textContent = usb ? 'Lecture USB directe active.' : 'Connexion via le pilote du PC.';
+    el('Usb').disabled = !ps3 || !!usb || !navigator.hid?.requestDevice;
+    el('Workshop').disabled = !!usb;
+    el('Driver').hidden = !usb;
+    if (ps3 && !ps3Signal) waitForButton();
     el('Pad').value = String(pad.index);
     updateStatus();
     el('Retry').disabled = el('Rest').disabled = false;
@@ -170,12 +221,13 @@ export function initPadTests() {
     dropdown.disabled = !list?.length;
     el('Status').textContent = !list ? 'Accès indisponible. Essayez Chrome ou Edge sur PC.'
       : list.length ? 'Choisissez la manette à tester.'
-      : ps3 ? 'Branchez la manette et appuyez sur PS.' : 'Branchez la Xbox en USB et appuyez sur A.';
+      : ps3 ? 'Aucune manette dans la liste du pilote.' : 'Branchez la Xbox en USB et appuyez sur A.';
     if (selected) {
       dropdown.value = String(selected.index);
       updateStatus();
       return;
     }
+    if (ps3 && !hasReport && list?.length === 1 && list[0].native) pick(list[0]);
     if (!ps3 && !hasReport && list?.length === 1 && /xbox|xinput|x-box/i.test(list[0].id)) pick(list[0]);
   }
   function render(pad) {
@@ -231,9 +283,7 @@ export function initPadTests() {
     const pad = current();
     if (!pad) return disconnect();
     if (sampling && usb && performance.now() - usb.last > 200) stopRest('Signal interrompu. Relancez la mesure.');
-    run.buttons.forEach((b, i) => {
-      if (pad.buttons[i]) b.add(pad.buttons[i], i === 6 || i === 7, time);
-    });
+    recordButtons(pad,time);
     run.sticks.forEach((s, i) => s.add(pad.axes[2*i], pad.axes[2*i+1]));
     if (sampling) sample(time);
     if (!ps3) dashboard.guided.sample(time, pad);
@@ -253,33 +303,96 @@ export function initPadTests() {
     run.vibration = null;
     pick(pad);
   };
-  el('Usb').onclick = async () => {
-    if (!ps3 || selected || connecting) return;
-    if (hasReport && !confirm('Ouvrir une nouvelle connexion et effacer le dossier manuel ?')) return;
-    const reader = new Ps3Usb();
-    connecting = true;
-    for (const id of ['Usb','Pad','Exit','New','Power','Report']) el(id).disabled = true;
-    el('UsbHint').textContent = 'Choisissez PLAYSTATION(R)3 Controller et appuyez sur PS.';
+  function changeMethod() {
+    if ((hasReport || ps3Signal || sampling || run.sticks.some(s=>s.filled || s.rest)) &&
+        !confirm('Changer de méthode et effacer les mesures et la fiche en cours ?')) return false;
+    const model = el('Model').value;
+    reset();
+    el('Model').value = model;
+    return true;
+  }
+  el('Driver').onclick = () => {
+    if (!ps3 || connecting || !changeMethod()) return;
+    discover();
+    if (!selected) {
+      el('UsbHint').textContent = 'Appuyez sur Croix, puis choisissez la manette dans la liste. Elle peut apparaître sous Xbox ou XInput.';
+      if (!el('Pad').disabled) el('Pad').focus();
+      else el('Ps3Help').open = true;
+    }
+  };
+  function finishUsb() {
+    connecting = null;
+    el('Usb').textContent = 'Connexion USB directe';
+    for (const id of ['Exit','New','Power','Report']) el(id).disabled = false;
+    if (!usb) {
+      choices = null;
+      el('Workshop').disabled = false;
+      el('Usb').disabled = !navigator.hid?.requestDevice;
+    }
+  }
+  function cancelUsb() {
+    if (!connecting) return;
+    connecting.close();
+    finishUsb();
+    el('UsbHint').textContent = 'Connexion annulée. Vous pouvez réessayer.';
+  }
+  el('Usb').onclick = () => connectUsb(false);
+  el('Workshop').onclick = () => { if (workshop) connectUsb(true); };
+  async function connectUsb(local) {
+    if (connecting) return cancelUsb();
+    if (!ps3 || usb || lost || ((selected || hasReport) && !changeMethod())) return;
+    const reader = local ? new Ps3Workshop() : new Ps3Usb();
+    el('Workshop').disabled = true;
+    el('Usb').disabled = false;
+    // A user can press a key while the feature requests are still pending.
+    const early = [];
+    reader.onState = pad => {
+      if (early.length >= 256) early.shift();
+      early.push([pad,performance.now()]);
+    };
+    connecting = reader;
+    el('Ps3Help').open = false;
+    for (const id of ['Pad','New','Power','Report']) el(id).disabled = true;
+    el('Usb').textContent = 'Annuler la connexion';
+    el('UsbHint').textContent = 'Sélectionnez PLAYSTATION(R)3 Controller dans la fenêtre du navigateur.';
+    let timer;
     try {
-      if (!await reader.open()) {
+      const opened = await reader.open(() => {
+        el('UsbHint').textContent = 'Manette sélectionnée. Appuyez sur PS puis sur Croix.';
+        el('Status').textContent = 'Recherche du signal USB…';
+        timer = setTimeout(() => {
+          if (connecting !== reader) return;
+          cancelUsb();
+          showDriverHelp('La manette ne répond pas en USB. Essayez la liste du pilote ci-dessous.');
+        },9000);
+      });
+      if (connecting !== reader) return;
+      if (!opened) {
         el('UsbHint').textContent = 'Sélection annulée. Vous pouvez réessayer.';
         return;
       }
-      if (hasReport) reset();
       usb = reader;
+      // Preserve short taps even when press and release arrive in one video frame.
+      reader.onState = pad => {
+        if (active && usb === reader && !lost) recordButtons(pad,performance.now());
+      };
       pick(reader.state);
-    } catch {
-      el('UsbHint').textContent = 'Aucun signal USB direct. Vérifiez le câble ou utilisez la liste du pilote.';
+      for (const [pad,time] of early) recordButtons(pad,time);
+    } catch (error) {
+      if (connecting !== reader) return;
+      const reason = error.message === 'format' ? 'Format USB non reconnu.'
+        : error.message === 'silent' ? 'Manette détectée, aucun signal USB reçu.'
+        : 'Accès USB impossible. Fermez les autres logiciels de manette.';
+      showDriverHelp(local ? reader.problem || 'Vérifiez le lanceur Windows et WinUSB sur la PS3.'
+        : reason + ' Essayez la liste du pilote ci-dessous.');
     } finally {
-      connecting = false;
-      for (const id of ['Exit','New','Power','Report']) el(id).disabled = false;
-      if (!usb) {
-        reader.close();
-        choices = null;
-        el('Usb').disabled = false;
+      clearTimeout(timer);
+      if (connecting === reader) {
+        if (!usb) reader.close();
+        finishUsb();
       }
     }
-  };
+  }
   el('Pad').onchange = () => {
     const pad = pads()?.find(p => String(p.index) === el('Pad').value);
     if (!pad || ((hasReport || selected) &&
@@ -337,6 +450,7 @@ export function initPadTests() {
     const pad = current();
     if (!pad || !confirm('Recommencer les mesures ? Les champs saisis manuellement seront conservés.')) return;
     run = newRun(names);
+    ps3Signal = false;
     if (!ps3) dashboard.guided.reset();
     rendered = null;
     stopRest();
@@ -347,6 +461,7 @@ export function initPadTests() {
   };
   el('New').onclick = restart;
   el('Exit').onclick = () => {
+    cancelUsb();
     if ((selected || hasReport) && !confirm('Quitter le diagnostic et effacer ce dossier ?')) return;
     if (ps3) modal.hide();
     else stopPolling();
@@ -369,6 +484,7 @@ export function initPadTests() {
     if (selected && e.gamepad.index === selected.index) disconnect();
   });
   navigator.hid?.addEventListener('disconnect', event => {
+    if (connecting && connecting.device === event.device) cancelUsb();
     if (usb && !lost && usb.device === event.device) disconnect();
   });
   el('Open').onclick = () => open(false);

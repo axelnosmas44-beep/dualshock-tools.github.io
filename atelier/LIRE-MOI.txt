@@ -1,0 +1,82 @@
+EASY CASH SAVENAY • SAV MANETTES V12
+Guide de prise en main pour un PC Windows 10 ou 11
+
+1. DÉMARRAGE
+
+Clic droit sur le ZIP > Extraire tout. Conservez les fichiers ensemble.
+Ouvrez Manettes_SAV_V12.html dans Chrome ou Edge pour les diagnostics et le PDF.
+Le lanceur Windows sert uniquement au mode atelier PS3. Avant de traiter un
+dossier client, essayez la version sur une manette du magasin. Les essais
+logiciels ont utilisé des données simulées. Gardez les sauvegardes avec le
+dossier concerné. N’écrivez que sur une manette autorisée pour réparation.
+
+2. NINTENDO • STICKS DES JOY-CON ET DE LA MANETTE PRO SWITCH
+
+• Rechargez la manette. Dans le Bluetooth de Windows, ajoutez-la en maintenant
+  SYNC jusqu’au défilement des voyants. Ne modifiez aucun pilote Nintendo.
+• Dans le HTML, ouvrez Nintendo > Nintendo Switch, choisissez le modèle,
+  cliquez sur Connecter puis autorisez la manette. Testez d’abord les sticks.
+  Exportez le PDF si vous voulez garder les résultats avant intervention.
+• Cliquez sur Calibrer les sticks. Sur la Pro, choisissez un seul côté.
+  Cliquez sur Lire les réglages, puis sur Télécharger la sauvegarde.
+  Enregistrez le fichier JSON avec le dossier et rouvrez-le dans l’application.
+• Posez la manette, relâchez le stick, puis cliquez sur Mesurer le centre.
+  Attendez deux secondes. Faites deux tours lents en butée et relâchez le stick.
+  Cliquez sur Vérifier la course. Comparez les valeurs proposées.
+• Pour valider, cliquez sur Enregistrer sur la manette et confirmez.
+  Vous pouvez annuler avant confirmation. Ensuite, ne fermez rien, restez sur
+  cet onglet et gardez le Bluetooth actif jusqu’à la fin de la relecture.
+• Refaites le test de dérive et le tour des sticks. Pour le second stick,
+  recommencez avec son propre fichier. Vérifiez le résultat sur la console.
+• Pour restaurer un ancien réglage, faites d’abord une nouvelle sauvegarde,
+  rouvrez-la puis, sous le bouton de mesure, choisissez l’ancien fichier du
+  même stick. Contrôlez les valeurs, validez la restauration et confirmez.
+• Si l’écriture reste incertaine, arrêtez les essais et gardez les fichiers.
+  Vérifiez sur la Switch dans Paramètres de la console > Manettes et capteurs
+  > Calibrage des sticks. Une usure mécanique peut nécessiter un remplacement.
+• Sur Switch 2, utilisez le calibrage intégré à la console. L’application
+  propose les tests et affiche les étapes du calibrage sur console.
+
+3. PS3 • SI LES TOUCHES RESTENT MUETTES
+
+Branchez une seule manette avec un câble mini-USB de données. Dans le HTML,
+ouvrez PlayStation > PS3 > Connexion USB directe. Appuyez sur PS puis Croix.
+Essayez aussi le pilote Windows proposé dans l’application. Si la manette
+répond, le changement de pilote est inutile.
+
+Accès WinUSB facultatif pour une DualShock 3 Sony
+• Utilisez un poste autorisé pour le changement de pilote. Téléchargez Zadig
+  depuis https://zadig.akeo.ie/ et ouvrez Options > List All Devices.
+• Vérifiez ensemble le nom PLAYSTATION(R)3 Controller et l’USB ID 054C:0268.
+  Débranchez les autres manettes. Si vous avez un doute, arrêtez ici.
+  Ne choisissez jamais un clavier, une souris, un adaptateur Bluetooth,
+  un concentrateur USB ou une autre manette.
+• Notez le pilote actuel et prévoyez comment le réinstaller. Sélectionnez
+  WinUSB puis Replace Driver pour cette PS3 uniquement. Cette opération peut
+  empêcher les jeux ou le navigateur de la reconnaître en mode classique.
+• Pour revenir en arrière, ouvrez le Gestionnaire de périphériques Windows,
+  vérifiez l’identifiant matériel de la PS3, puis ouvrez Propriétés > Pilote
+  > Restaurer le pilote si disponible. Sinon, faites réinstaller le pilote
+  précédent par le responsable du poste.
+
+Mode atelier
+• Installez Python 3.11 ou 3.12 64 bits avec Tk et le lanceur Python depuis
+  https://www.python.org/downloads/windows/ si nécessaire.
+• Double-cliquez sur Lancer_SAV.cmd. Le premier lancement utilise Internet
+  pour installer PyUSB et libusb-package dans le sous-dossier .venv.
+• Choix 1 pour le diagnostic. Gardez la fenêtre noire ouverte. Dans la page
+  locale, ouvrez PlayStation > PS3 > Connecter avec WinUSB. Appuyez sur
+  PS puis Croix. Vérifiez les appuis et exportez le rapport. Fermez la page
+  et arrêtez le lanceur avec Ctrl+C avant d’ouvrir l’inspecteur.
+• Choix 2 pour DS3 Inspector en anglais. Cet outil avancé est séparé du
+  diagnostic et permet de modifier la mémoire. Sauvegardez avec Dump → File…
+  AVANT toute modification. La vérification automatique du fichier Nintendo
+  ne s’applique pas à cet outil. Vérifiez le type de stick (3 ou 4 broches)
+  et consultez le guide avant d’utiliser Stick Center Calibration. Un choix
+  incorrect peut endommager la manette. N’utilisez jamais le fichier d’une
+  autre manette. Reconnectez la PS3 et contrôlez-la avec le choix 1.
+
+Guide PS3
+https://www.reddit.com/r/ControllerRepair/comments/1u98yhj/dualshock_3_calibration_mini_guide/
+DS3 Input and Report Inspector de lewy20041, licence MIT dans LICENSE-DS3.txt
+https://github.com/lewy20041/DS3_Input_And_Report_Inspector

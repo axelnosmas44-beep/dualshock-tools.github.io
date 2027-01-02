@@ -1,3 +1,4 @@
+import { calibrationDialog } from './nintendo-calibration.js';
 import { profile, createLink } from './nintendo-protocol.js';
 import { art } from './nintendo-art.js';
 import { Stick, restStats, pct } from './xbox-analysis.js';
@@ -25,6 +26,22 @@ export function initNintendo() {
   let restore, p, link, run, entries, keys, shapes, dials, current, busy, pending, dirty, last, timer, watchdog;
   let sampling, auto, effectsDone, lastDraw;
   const online = () => !!link && !pending && !!last && performance.now()-last < 2000;
+  const cal = calibrationDialog((side,restorePrevious)=>{
+    resetSticks();
+    delete run.outcomes.sticks;
+    delete run.failed.sticks;
+    run.calibrated = link.calibration;
+    run.adjusted ??= {};
+    run.adjusted[side] = restorePrevious ? 'réglage restauré' : 'calibration enregistrée';
+    select('sticks');
+    status(sideLabel(side)+' · '+run.adjusted[side]+'. Refaites le test des sticks.');
+  });
+  el('Cal').onclick = ()=>{
+    if (busy || pending || (!p.second && !online())) return;
+    clearTimeout(auto);
+    run.held.clear();
+    cal.open(p,link,()=>online() && /^(Moyenne|Élevée|Pleine)/.test(run.frame?.charge || '') && !document.hidden);
+  };
   function resetSticks() {
     run.sticks = Object.fromEntries(p.sides.map(s=>[s,new Stick()]));
   }
@@ -33,6 +50,7 @@ export function initNintendo() {
     el('Status').textContent = message;
   }
   function stop() {
+    cal.close();
     clearTimeout(auto);
     clearInterval(watchdog);
     clearTimeout(timer);
@@ -108,6 +126,7 @@ export function initNintendo() {
     if (link) lose('Connexion fermée.');
   });
   function lose(message) {
+    if (cal.writing) message = 'Écriture non vérifiée. Conservez la sauvegarde et vérifiez le stick sur console.';
     stop();
     const paused = !!run.frame;
     el('Fault').hidden = true;
@@ -176,6 +195,8 @@ export function initNintendo() {
     const locked = busy || pending;
     const button = el('Connect');
     button.textContent = pending ? 'Annuler la connexion' : link ? 'Déconnecter' : run.frame ? 'Reconnecter' : 'Connecter';
+    el('Cal').disabled = locked || !el('Fault').hidden || (!p.second && !live);
+    el('Cal').textContent = p.second ? 'Calibrage sur console' : 'Calibrer les sticks';
     el('Power').disabled = el('Report').disabled = locked || !el('Fault').hidden;
     el('Gen').disabled = el('Side').disabled = !!link;
     el('Actions').hidden = done;
@@ -271,6 +292,12 @@ export function initNintendo() {
     run.frame = frame;
     const charge = frame.charge || (frame.millivolts ? (frame.millivolts/1000).toFixed(2).replace('.',',')+' V' : 'Batterie non relevée');
     if (el('Charge').textContent !== charge) el('Charge').textContent = charge;
+    if (cal.active) {
+      cal.sample(frame);
+      run.blocked = new Set(frame.pressed);
+      run.held.clear();
+      return;
+    }
     if (document.getElementById('savModal').classList.contains('show')) return;
     if (current === 'buttons' && el('Fault').hidden && !run.outcomes.buttons) {
       let released = false;
@@ -412,10 +439,10 @@ export function initNintendo() {
     if (p.mouse) add('mouse','Capteur de souris');
     add('haptic','haptic','Vibrations');
     add('lights','lights','Voyants');
-    const measures = p.sides.filter(s=>run.sticks[s].rest || run.sticks[s].error !== null).map(s=>{
+    const measures = p.sides.filter(s=>run.adjusted?.[s] || run.sticks[s].rest || run.sticks[s].error !== null).map(s=>{
       const stick = run.sticks[s];
       return sideLabel(s)+' · Dérive '+pct(stick.rest?.drift)+' · Écart circulaire '+pct(stick.error)+
-        (link?.calibration[s] || run.calibrated?.[s] ? '' : ' · Référence estimée');
+        (link?.calibration[s] || run.calibrated?.[s] ? '' : ' · Référence estimée') + (run.adjusted?.[s] ? ' · '+run.adjusted[s] : '');
     });
     openPadReport({family:'Nintendo',model:p.label,measured:!!run.frame,names:keys.map(reportKey),groups:{buttons:keys.map((_,i)=>i)},
       checks,results,failedKeys:(run.failed.buttons || []).map(reportKey),measures,warnings:[],focusBattery,

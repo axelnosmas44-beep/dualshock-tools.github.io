@@ -9,12 +9,30 @@
         <div id="xbPs3" hidden class="mb-2">
           <div class="d-flex flex-wrap gap-2 align-items-center">
             <button type="button" class="btn btn-sm btn-primary" id="xbUsb">Connexion USB directe</button>
-            <span id="xbUsbHint" role="status"></span>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="xbDriver" hidden>Essayer le pilote Windows</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="xbWorkshop" hidden>Connecter avec WinUSB</button>
+            <span id="xbUsbHint" class="small" role="status"></span>
           </div>
-          <details class="mt-1"><summary>La manette ne répond pas ?</summary>
-            Utilisez un câble mini-USB de données et appuyez sur PS. Si un pilote convertit la manette en XInput,
-            choisissez son nom dans la liste, même si Windows indique Xbox. Vérifiez que chaque touche correspond au dessin.
-            Si aucun signal n’arrive, le rapport reste accessible en saisie manuelle.
+          <details class="mt-1 small">
+            <summary>Atelier PS3 · WinUSB et calibration des sticks</summary>
+            <div class="border rounded p-2 mt-1">
+              <strong>Commencez par la connexion USB directe.</strong> Le pack Windows propose un autre accès si les touches restent muettes.
+              <ol class="mb-1">
+                <li>Pour WinUSB, débranchez les autres manettes. Dans <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">Zadig</a>, choisissez Options → List All Devices. Vérifiez le nom PLAYSTATION(R)3 Controller et l’identifiant <b>054C:0268</b>. Notez le pilote actuel. WinUSB remplace ce pilote et peut empêcher les jeux ou le mode USB direct de voir la PS3.</li>
+                <li>Dans le pack décompressé, ouvrez <b>Lancer_SAV.cmd</b>. Le choix 1 ouvre cette page avec le bouton <b>Connecter avec WinUSB</b>. Appuyez sur PS puis Croix.</li>
+                <li>Pour la calibration matérielle, fermez d’abord la session WinUSB. Le choix 2 ouvre <a href="https://github.com/lewy20041/DS3_Input_And_Report_Inspector" target="_blank" rel="noopener noreferrer">DS3 Inspector</a>. Avant toute modification, sauvegardez la mémoire avec <b>Dump → File</b>. Vérifiez le type de stick dans le <a href="https://www.reddit.com/r/ControllerRepair/comments/1u98yhj/dualshock_3_calibration_mini_guide/" target="_blank" rel="noopener noreferrer">guide 3 ou 4 broches</a>. Une mauvaise écriture peut endommager la manette.</li>
+              </ol>
+            </div>
+          </details>
+          <details class="mt-1 small" id="xbPs3Help"><summary>La manette apparaît mais les touches ne répondent pas ?</summary>
+            <ol class="mb-1 mt-1">
+              <li>Branchez un câble mini-USB de données. Appuyez sur PS, puis sur Croix ou Rond.</li>
+              <li>Essayez la liste ci-dessous. Avec un pilote, la PS3 peut apparaître sous le nom Xbox ou XInput. Vérifiez la correspondance des touches.</li>
+              <li>Sous Windows, ouvrez <kbd>Windows + R</kbd>, tapez <code>joy.cpl</code> et vérifiez les touches dans Propriétés.
+              Si elles restent muettes, vérifiez le câble et le pilote. Pour une manette Sony officielle, consultez
+              <a href="https://docs.nefarius.at/projects/DsHidMini/v3/How-to-Install/" target="_blank" rel="noopener noreferrer">DsHidMini en mode XInput</a>.</li>
+            </ol>
+            Une absence de signal ne confirme aucune panne. Le rapport manuel reste disponible.
           </details>
         </div>
         <div class="row g-2 align-items-center mb-3">

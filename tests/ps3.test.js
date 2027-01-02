@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ps3Compatible, ps3Names, decodePs3 } from '../js/ps3.js';
+import { ps3Compatible, ps3Names, decodePs3, ps3FromDriver, Ps3Usb } from '../js/ps3.js';
 import { newRun, reportData } from '../js/xbox-analysis.js';
 
 test('native Sony USB layout, including DataView offset, triggers and axes', () => {
@@ -46,4 +46,92 @@ test('PS is optional, PS3 names are used and an incomplete press is not a defect
   assert.equal(read().results.lt,null);
   assert.ok(read().warnings.join().includes('L2'));
   assert.ok(read().measures.join().includes('L2 / R2'));
+});
+
+test('Windows SIXAXIS state with and without a leading zero and with a DataView offset',()=>{
+  for (const prefix of [0,1]) {
+    const data = new DataView(new ArrayBuffer(72),5,64);
+    data.setUint8(prefix,0x3f);
+    data.setUint8(prefix+3,64);
+    data.setUint8(prefix+6,255);
+    data.setUint8(prefix+18,100);
+    const pad = decodePs3(0,data);
+    assert.deepEqual(ps3Names.filter((_,i)=>pad.buttons[i].pressed),['Croix']);
+    assert.equal(pad.axes[0],1);
+    assert.equal(pad.buttons[6].value,100/255);
+    data.setUint8(prefix,0x42);
+    assert.equal(decodePs3(0,data),null);
+    data.setUint8(prefix,0x3f);
+    assert.equal(decodePs3(0,new DataView(data.buffer,5,prefix+48)),null);
+  }
+  assert.equal(decodePs3(0,new DataView(new ArrayBuffer(64))),null);
+});
+
+test('native Sony driver has its own button order; standard XInput is unchanged',()=>{
+  const pad = {connected:true,id:'PLAYSTATION(R)3 Controller',mapping:'',index:0,
+    axes:[0,0,.25,-.6],buttons:Array.from({length:17},(_,index)=>({index}))};
+  const mapped = ps3FromDriver(pad);
+  assert.deepEqual(mapped.buttons.map(b=>b.index),[14,13,15,12,10,11,8,9,0,3,1,2,4,6,7,5,16]);
+  assert.deepEqual(mapped.axes,pad.axes);
+  assert.equal(ps3FromDriver({...pad,id:'Generic USB Gamepad'}),null);
+  assert.equal(ps3FromDriver({...pad,buttons:pad.buttons.slice(0,16)}),null);
+  const xinput = {...pad,mapping:'standard',id:'Xbox 360 Controller (XInput)'};
+  assert.equal(ps3FromDriver(xinput),xinput);
+});
+
+test('two USB events in one frame both arrive; idle direct USB stays open',()=>{
+  const reader = new Ps3Usb();
+  reader.device = {opened:true,removeEventListener(){},async close(){this.opened=false;}};
+  const data = new DataView(new ArrayBuffer(48));
+  const events = [];
+  reader.onState = pad=>events.push(pad.buttons[0].pressed);
+  const event = {target:reader.device,reportId:1,data};
+  data.setUint8(2,64);
+  reader.onReport(event);
+  data.setUint8(2,0);
+  reader.onReport(event);
+  reader.last = performance.now()-3000;
+  assert.ok(reader.read());
+  reader.close();
+  reader.onReport(event);
+  assert.equal(reader.read(),null);
+  assert.deepEqual(events,[true,false]);
+});
+
+test('SIXAXIS feature reader never overwrites newer USB input or a closed session',async()=>{
+  for (const close of [true,false]) {
+    const reader = new Ps3Usb();
+    let complete;
+    reader.device={opened:true,removeEventListener(){},async close(){this.opened=false;},
+      receiveFeatureReport:()=>new Promise(resolve=>{complete=resolve;})};
+    const pending = reader.pollSixaxis(reader.device);
+    if (close) reader.close();
+    else reader.accept(1,new DataView(new ArrayBuffer(48)),'USB direct');
+    const data = new DataView(new ArrayBuffer(64));
+    data.setUint8(0,63);
+    data.setUint8(3,64);
+    complete(data);
+    await pending;
+    if (close) assert.equal(reader.state,null);
+    else assert.equal(reader.state.buttons[0].pressed,false);
+  }
+});
+
+test('silent PS3 wakes with volatile F4 requests and starts reporting',async t=>{
+  const saved=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  const device=new EventTarget(), sent=[];
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{hid:{requestDevice:async()=>[device]}}});
+  t.after(()=>{if(saved) Object.defineProperty(globalThis,'navigator',saved);else delete globalThis.navigator;});
+  device.open=async()=>{device.opened=true;};
+  device.close=async()=>{device.opened=false;};
+  device.receiveFeatureReport=async()=>{};
+  device.sendFeatureReport=async(id,b)=>{
+    sent.push([id,...b]);
+    if (b[1]===2) device.dispatchEvent(Object.assign(new Event('inputreport'),{reportId:1,data:new DataView(new ArrayBuffer(48))}));
+  };
+  const reader=new Ps3Usb();
+  assert.equal(await reader.open(),true);
+  assert.deepEqual(sent,[[244,66,3],[244,66,2]]);
+  assert.ok(reader.read());
+  reader.close();
 });
