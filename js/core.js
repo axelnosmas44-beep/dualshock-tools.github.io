@@ -19,6 +19,7 @@ import { show_calibration_history_modal } from './modals/calibration-history-mod
 import { load_stats, hide_stats } from './stats-tab.js';
 import { init_live_info, start_live_info, stop_live_info } from './live-info.js';
 import { FinetuneHistory } from './finetune-history.js';
+import { initNintendo } from './nintendo.js';
 import { initPadTests } from './xbox.js';
 import { initSavReport, setSavDevice } from './sav-report.js';
 import * as theme from './theme.js'
@@ -120,6 +121,7 @@ function gboot() {
     await loadAllTemplates();
     initSavReport();
     initPadTests();
+    initNintendo();
 
     initAnalyticsApi(app); // init just with gu for now
     lang_init(app, handleLanguageChange, show_welcome_modal);

@@ -396,3 +396,30 @@ body:has(#xbDashboard:not([hidden])) {
   }
   progress { accent-color: var(--bs-primary); height: .7rem; }
 }
+
+body:has(#nsPage:not([hidden])) {
+  padding-bottom: 0 !important;
+  footer.fixed-bottom { position: static; margin-top: 1.5rem; }
+}
+#nsPage {
+  #nsArt { width:100%; text-align:center; }
+  #nsArt svg { height:clamp(270px,40vh,414px); max-width:100%; filter:drop-shadow(0 5px 5px #0002); }
+  #nsArt text { fill:white; font-family:system-ui,sans-serif; font-weight:700; text-anchor:middle; paint-order:stroke; stroke:#161920; stroke-width:1.6; }
+  .ns-face { fill:url(#nsKey); transition:fill .1s; }
+  [data-state="todo"] .ns-face { fill:#ef9c23; }
+  [data-state="partial"] .ns-face { fill:#337adf; }
+  [data-state="ok"] .ns-face { fill:#1da263; }
+  [data-state="bad"] .ns-face { fill:#dc3545; }
+  [data-key].pressed .ns-face { fill:#132899; stroke:white; stroke-width:2; }
+  .ns-dot { display:inline-block; width:.65rem; height:.65rem; border-radius:50%; margin-right:.35rem; }
+  #nsDials > div { min-width:0; max-width:210px; }
+  #nsDials canvas { width:100%; height:auto; }
+  #nsMotion, #nsHelp, #nsHint { white-space: pre-line; }
+  #nsNav [aria-current="step"] { box-shadow:0 0 0 3px rgba(var(--bs-primary-rgb),.24); }
+  @media(max-width: 991px) {
+    #nsArt svg { height:245px; }
+    .btn { font-size:.86rem; }
+    .card-body { padding:.8rem; }
+  }
+}
+#nsPage [hidden] { display: none !important; }

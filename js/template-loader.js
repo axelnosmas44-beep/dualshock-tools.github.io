@@ -85,6 +85,7 @@ export async function loadAllTemplates() {
   const ps3Art = await loadSvgAsset('ps3.svg');
   const xboxArt = await loadSvgAsset('xbox.svg');
   const dashboard = await loadTemplate('xbox-dashboard');
+  document.getElementById('offlinebar').insertAdjacentHTML('afterend', await loadTemplate('nintendo'));
   document.getElementById('offlinebar').insertAdjacentHTML('afterend', dashboard);
   const xboxModalHtml = (await loadTemplate('xbox-modal')).replace('<!-- xbox-art -->', () => xboxArt)
     .replace('<!-- ps3-art -->', () => ps3Art);

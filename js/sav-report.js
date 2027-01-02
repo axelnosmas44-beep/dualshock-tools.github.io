@@ -2,7 +2,9 @@ import { createBatteryPanel } from './sav-battery.js';
 import { createSavPdf } from './sav-pdf.js';
 import { encodeProduct, previewProduct } from './sav-barcode.js';
 
-import { groups } from './xbox-analysis.js';
+import { groups as standardGroups } from './xbox-analysis.js';
+
+let groups = standardGroups;
 
 let diagnostic = null;
 const manualChecks = new Set();
@@ -113,7 +115,7 @@ function batterySource() {
   return {
     status: manager?.lastRawInput ? manager.batteryStatus : null,
     history: manager?.currentController?.batteryHistory,
-    millivolts: manager?.currentController?.batteryMillivolts,
+    millivolts: manager?.currentController?.batteryMillivolts ?? diagnostic?.readVoltage?.(),
     ps3: diagnostic?.readCharge?.(), family: diagnostic?.family
   };
 }
@@ -121,6 +123,7 @@ function batterySource() {
 export function clearPadReport() {
   if (!diagnostic) return;
   diagnostic = null;
+  groups = standardGroups;
   checks = sonyChecks;
   manualChecks.clear();
   buildChecks();
@@ -130,6 +133,7 @@ export function clearPadReport() {
 export function openPadReport(data) {
   const previous = diagnostic;
   diagnostic = data;
+  groups = data.groups || standardGroups;
   if (!previous) {
     checks = diagnostic.checks;
     buildChecks();
