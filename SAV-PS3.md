@@ -1,6 +1,6 @@
 # Tester une manette PS3 en magasin
 
-1. Sur le PC, ouvrez la page dans Chrome ou Edge. Branchez une manette avec un câble mini-USB de données et choisissez **Tester une manette PS3**.
+1. Sur le PC, ouvrez la page dans Chrome ou Edge. Branchez une manette avec un câble mini-USB de données et choisissez **PlayStation** puis **PS3**.
 2. Choisissez **DualShock 3**, **SIXAXIS** ou **Compatible**. Si la manette apparaît dans la liste, sélectionnez-la et appuyez sur une touche. Un pilote peut afficher un nom Xbox ou XInput. Vérifiez la correspondance des touches avant de poursuivre.
 3. Si elle n’apparaît pas, essayez **Connexion USB directe**. Sélectionnez la manette Sony et appuyez sur PS. Si la liste du pilote a déjà été utilisée, cliquez sur **Nouvelle manette** avant de changer de méthode. Cette action efface le dossier en cours.
 4. Appuyez sur chaque touche puis relâchez-la. Enfoncez L2 et R2 à fond. Faites deux tours lents avec chaque stick en suivant la butée. Posez la manette et mesurez la dérive au repos pendant trois secondes. Si une anomalie apparaît, refaites les mesures avant de conclure.

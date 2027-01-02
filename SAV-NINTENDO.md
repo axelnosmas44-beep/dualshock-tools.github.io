@@ -1,6 +1,6 @@
 # Tester une manette Nintendo en magasin
 
-Ouvrir **SAV Manettes V11.1** dans Chrome ou Edge sur un PC équipé du Bluetooth. Utiliser le fichier HTML autonome téléchargé ou la version web en HTTPS. Depuis l’accueil, cliquer sur **Nintendo · Joy-Con et manettes Pro · Switch et Switch 2**.
+Ouvrir **SAV Manettes V11.2** dans Chrome ou Edge sur un PC équipé du Bluetooth. Utiliser le fichier HTML autonome téléchargé ou la version web en HTTPS. Depuis l’accueil, cliquer sur **Nintendo**.
 
 ## Connecter une manette
 

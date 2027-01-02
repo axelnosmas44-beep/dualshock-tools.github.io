@@ -1,6 +1,6 @@
 # Tester une manette Xbox en magasin
 
-1. Sur le PC, ouvrez la page dans Chrome ou Edge. Branchez une seule manette avec un câble USB de données. Cliquez sur **Tester une manette Xbox**, puis appuyez sur A.
+1. Sur le PC, ouvrez la page dans Chrome ou Edge. Branchez une seule manette avec un câble USB de données. Cliquez sur **Xbox**, puis appuyez sur A.
 2. Vérifiez la manette sélectionnée et choisissez son modèle. Windows peut donner le même nom à plusieurs modèles. Si plusieurs manettes sont visibles, sélectionnez celle du client et vérifiez que les touches correspondent au dessin.
 3. Ouvrez **Test rapide**. En USB, vérifiez que le connecteur reste stable. En sans-fil, cliquez sur **Passer**.
 4. Appuyez puis relâchez trois fois chaque commande, sauf Vue, Menu, LS et RS qui nécessitent un seul appui. LS et RS sont les clics des sticks. Enfoncez LT et RT à fond, puis relâchez complètement. Vérifiez les butées des modèles Elite. Le dessin passe de l’orange au bleu puis au vert. Une fois les 16 commandes validées, le test passe aux sticks.

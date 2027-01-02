@@ -48,7 +48,7 @@
 
   <nav class="navbar bg-body-tertiary navbar-expand-md bg-body-tertiary">
     <div class="container-fluid">
-      <span class="navbar-brand"><i class="fas fa-gamepad me-2" aria-hidden="true"></i>SAV Manettes <small class="text-body-secondary">· V11.1</small></span>
+      <span class="navbar-brand"><i class="fas fa-gamepad me-2" aria-hidden="true"></i>SAV Manettes <small class="text-body-secondary">· V11.2</small></span>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -104,13 +104,23 @@
     <div id="offlinebar" class="vstack p-2" style="display: none;">
       <h1 class="fs-4 mt-2">Quelle manette souhaitez-vous tester ?</h1>
       <p class="text-body-secondary mb-2">Choisissez la marque. Utilisez un câble USB de données pour PlayStation ou Xbox et le Bluetooth pour Nintendo.</p>
-      <button id="btnconnect" type="button" class="btn btn-outline-primary" onclick="connect()">
-        <span class="spinner-border spinner-border-sm" style="display: none;" id="connectspinner" aria-hidden="true"></span>
-        <i class="fa-brands fa-playstation me-2" aria-hidden="true"></i>PlayStation · <span class="ds-i18n">Connect</span> (DualShock 4, DualSense, Edge ou VR2)
-      </button>
-      <button type="button" class="btn btn-primary mt-2" id="ps3Open"><i class="fa-brands fa-playstation me-2" aria-hidden="true"></i>Tester une manette PS3 · DualShock 3 / SIXAXIS</button>
-      <button type="button" class="btn btn-outline-primary mt-2" id="xbOpen"><i class="fa-brands fa-xbox me-2" aria-hidden="true"></i>Tester une manette Xbox</button>
-      <button type="button" class="btn btn-outline-danger mt-2" id="nsOpen"><i class="fas fa-gamepad me-2" aria-hidden="true"></i>Nintendo · Joy-Con et manettes Pro · Switch et Switch 2</button>
+      <details id="psMenu">
+        <summary class="btn btn-outline-primary w-100 position-relative">
+          <i class="fa-brands fa-playstation me-2" aria-hidden="true"></i>PlayStation
+          <i class="fas fa-chevron-down position-absolute top-50 end-0 me-3" aria-hidden="true"></i>
+        </summary>
+        <div class="d-grid gap-2 p-2 rounded-bottom">
+          <button type="button" class="btn btn-outline-primary" id="ps3Open">
+            <strong>PS3</strong> · DualShock 3 / SIXAXIS
+          </button>
+          <button id="btnconnect" type="button" class="btn btn-outline-primary" onclick="connect()">
+            <span class="spinner-border spinner-border-sm" style="display: none;" id="connectspinner" aria-hidden="true"></span>
+            <strong>PS4, PS5 et PS VR2</strong> · DualShock 4 / DualSense / Edge / Sense
+          </button>
+        </div>
+      </details>
+      <button type="button" class="btn btn-outline-primary mt-2" id="xbOpen"><i class="fa-brands fa-xbox me-2" aria-hidden="true"></i>Xbox</button>
+      <button type="button" class="btn btn-outline-danger mt-2" id="nsOpen"><i class="fas fa-gamepad me-2" aria-hidden="true"></i>Nintendo</button>
       <button type="button" class="btn btn-outline-secondary mt-2" id="savManual">Rapport SAV sans connexion</button>
       <br>
     </div>
@@ -438,7 +448,7 @@
   </div>
 
   <!-- About drift and this utility -->
-  <div id="aboutdrift" style="position: fixed; bottom: 6em; left: 0; right: 0; z-index: 0; display: none;">
+  <div id="aboutdrift" style="display: none;">
     <div class="container">
       <div class="mb-4" style="border: 2px solid var(--bs-link-color); border-radius: 8px; color: var(--bs-link-color); padding: 12px; background-color: var(--bs-body-bg);">
         <p class="mb-2">

@@ -423,3 +423,27 @@ body:has(#nsPage:not([hidden])) {
   }
 }
 #nsPage [hidden] { display: none !important; }
+
+#psMenu {
+  summary::-webkit-details-marker { display: none; }
+  .fa-chevron-down { transform: translateY(-50%); }
+  &[open] {
+    summary {
+      color: var(--bs-btn-active-color);
+      background-color: var(--bs-btn-active-bg);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .fa-chevron-down { transform: translateY(-50%) rotate(180deg); }
+    > div {
+      background-color: rgba(var(--bs-primary-rgb), .05);
+      border: 1px solid rgba(var(--bs-primary-rgb), .3);
+      border-top: 0;
+    }
+  }
+}
+
+// Keep the notice below the brand controls when the expanded menu needs the space.
+@media (min-width: 992px) and (min-height: 800px) {
+  #aboutdrift { position: fixed; bottom: 6em; left: 0; right: 0; z-index: 0; }
+}
