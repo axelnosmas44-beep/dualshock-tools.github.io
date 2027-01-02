@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { profile, readCalibration, unpack } from '../js/nintendo-protocol.js';
+import { profile, readCalibration, unpack, createLink } from '../js/nintendo-protocol.js';
 import { art } from '../js/nintendo-art.js';
 
 const view = size => new DataView(new ArrayBuffer(size+6),3,size);
@@ -108,4 +108,103 @@ test('Stick calibration uses distinct layouts and rejects erased or implausible 
   assert.equal(readCalibration(v,10,'R'),null);
   pack(v,9,4095,4095);
   assert.equal(readCalibration(v,9,'R'),null);
+});
+
+// Replace only the browser APIs for the duration of a test.
+function browser(t, api) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:api});
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis,'navigator',descriptor);
+    else delete globalThis.navigator;
+  });
+}
+function hidDisconnect(hid,device) {
+  hid.dispatchEvent(Object.assign(new Event('disconnect'),{device}));
+}
+test('WebHID loss during setup releases listeners once even when close fails',async t=>{
+  const hid = new EventTarget(), device = new EventTarget();
+  browser(t,{hid});
+  hid.requestDevice = async () => [device];
+  let losses = 0, closes = 0;
+  device.open = async () => { device.opened = true; };
+  device.close = () => { closes++; throw new Error('Already disconnected'); };
+  device.sendReport = async () => {
+    hidDisconnect(hid,{});
+    assert.equal(losses,0);
+    hidDisconnect(hid,device);
+  };
+  const session = createLink(profile(1,'L'),()=>assert.fail(),()=>losses++);
+  await assert.rejects(session.open(),/fermée/);
+  session.close();
+  hidDisconnect(hid,device);
+  assert.equal(losses,1);
+  assert.equal(closes,1);
+});
+
+test('Switch 2 loss detaches stale frames and allows immediate reuse',async t=>{
+  const device = new EventTarget(), rx = new EventTarget();
+  browser(t,{bluetooth:{requestDevice:async()=>device}});
+  let disconnects = 0, frames = 0, losses = 0;
+  rx.startNotifications = async () => {};
+  rx.value = view(63);
+  const service = {getCharacteristic:async id=>id.startsWith('ab7d') ? rx : {writeValueWithoutResponse:async()=>{}}};
+  device.gatt = {
+    connect: async () => {
+      device.gatt.connected = true;
+      return { getPrimaryService:async()=>service };
+    },
+    disconnect: () => {
+      disconnects++;
+      device.gatt.connected = false;
+      device.dispatchEvent(new Event('gattserverdisconnected'));
+      throw new Error('Already disconnected');
+    }
+  };
+  const connect = () => createLink(profile(2,'R'),()=>frames++,()=>losses++);
+  const first = connect();
+  await first.open();
+  const send = () => rx.dispatchEvent(new Event('characteristicvaluechanged'));
+  send();
+  device.dispatchEvent(new Event('gattserverdisconnected'));
+  send();
+  assert.equal(losses,1);
+  assert.equal(frames,1);
+  const next = connect();
+  await next.open();
+  first.close();
+  send();
+  assert.equal(frames,2);
+  assert.equal(disconnects,1);
+  next.close();
+  next.close();
+  assert.equal(disconnects,2);
+  assert.equal(losses,1);
+});
+
+test('Late completion of an abandoned HID open cannot close its replacement',async t=>{
+  const hid = new EventTarget(), device = new EventTarget();
+  browser(t,{hid});
+  hid.requestDevice = async () => [device];
+  let complete, signal, closes = 0;
+  const opening = new Promise(resolve=>{signal=resolve;});
+  device.open = () => new Promise(resolve=>{complete=resolve;signal();});
+  device.close = async () => { closes++; device.opened=false; };
+  device.sendReport = async (_,bytes) => {
+    if (bytes[9]===0x10) throw new Error('Calibration unavailable');
+  };
+  const connect = () => createLink(profile(1,'L'),()=>{},()=>assert.fail());
+  const first = connect();
+  const result = first.open();
+  await opening;
+  first.close();
+  device.open = async () => { device.opened=true; };
+  const next = connect();
+  await next.open();
+  complete();
+  await assert.rejects(result,/fermée/);
+  assert.equal(closes,0);
+  assert.equal(device.opened,true);
+  next.close();
+  assert.equal(closes,1);
 });

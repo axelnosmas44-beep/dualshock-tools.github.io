@@ -22,9 +22,9 @@ const format = a => a.map(n=>n.toFixed(2).replace('.',',')).join('   /   ');
 export function initNintendo() {
   const page = el('Page');
   const home = ['offlinebar','missinghid','aboutdrift'].map(id=>document.getElementById(id));
-  let restore, p, link, run, entries, keys, shapes, dials, current, busy, pending, frozen, dirty, last, timer, watchdog;
+  let restore, p, link, run, entries, keys, shapes, dials, current, busy, pending, dirty, last, timer, watchdog;
   let sampling, auto, effectsDone, lastDraw;
-  const online = () => !!link && !pending && !frozen && !!last && performance.now()-last < 2000;
+  const online = () => !!link && !pending && !!last && performance.now()-last < 2000;
   function resetSticks() {
     run.sticks = Object.fromEntries(p.sides.map(s=>[s,new Stick()]));
   }
@@ -37,15 +37,17 @@ export function initNintendo() {
     clearInterval(watchdog);
     clearTimeout(timer);
     sampling = null;
-    link?.close();
+    const session = link;
     link = null;
+    last = 0;
     busy = pending = false;
+    session?.close();
   }
   function reset() {
     stop();
     clearPadReport();
     last = lastDraw = 0;
-    frozen = dirty = false;
+    dirty = false;
     p = profile(Number(el('Gen').value),el('Side').value);
     for (const option of el('Side').options) option.textContent = profile(p.generation,option.value).label;
     entries = Object.keys(steps).filter(id=>id !== 'mouse' || p.mouse);
@@ -102,37 +104,58 @@ export function initNintendo() {
     el('Open').focus();
   };
   el('New').onclick = () => { if (changed()) reset(); };
-  window.addEventListener('pagehide',stop);
+  window.addEventListener('pagehide',() => {
+    if (link) lose('Connexion fermée.');
+  });
   function lose(message) {
     stop();
-    frozen = !!last;
+    const paused = !!run.frame;
     el('Fault').hidden = true;
     el('Hint').textContent = '';
-    status(message + (frozen ? ' Relevés conservés. Utilisez « Nouvelle manette » pour recommencer.' : ''),true);
-    if (frozen) {
-      run.frame.pressed = [];
-      paint();
-    }
+    status(message + (paused ? ' Relevés conservés. Cliquez sur « Reconnecter » pour reprendre avec la même manette ou sur « Nouvelle manette » pour changer de dossier.' : ''),true);
+    run.held.clear();
+    run.blocked.clear();
+    if (paused) run.frame = { ...run.frame, pressed:[], sticks:{}, imu:null, mouse:null };
     controls();
+    paint();
   }
   el('Connect').onclick = async () => {
-    if (link) return lose('Déconnectée.');
-    if (dirty && !last) {
+    if (link) return lose(pending ? 'Connexion annulée.' : 'Déconnectée.');
+    if (dirty && !run.frame) {
       if (!confirm('Une fiche manuelle est ouverte. Effacer cette fiche avant de connecter la manette ?')) return;
       reset();
     }
     pending = true;
     status('Sélectionnez la manette dans le navigateur…');
+    let selected;
     const session = createLink(p, frame => {
-      if (link === session) observe(frame);
-    }, () => { if (link === session) lose('Connexion interrompue.'); });
+      if (link === session) {
+        if (!last) {
+          run.device = selected;
+          run.calibrated = session.calibration;
+        }
+        observe(frame);
+      }
+    }, () => { if (link === session) lose('Connexion interrompue.'); }, device => {
+      if (run.device && device !== run.device) {
+        if (device.id && run.device.id && device.id !== run.device.id)
+          throw new Error('Autre manette détectée. Cliquez sur « Nouvelle manette » pour la tester.');
+        if (!confirm('Est-ce bien la même manette ? Confirmez pour reprendre ce dossier. Sinon, annulez et choisissez « Nouvelle manette ».'))
+          throw new Error('Reprise annulée.');
+      }
+      status('Ouverture de la connexion…');
+      timer = setTimeout(() => {
+        if (link === session) lose('La manette ne répond pas. Vérifiez le Bluetooth.');
+      },10000);
+      selected = device;
+    });
     link = session;
     controls();
     try {
       await session.open();
       if (session !== link) return session.close();
+      clearTimeout(timer);
       pending = false;
-      run.calibrated = session.calibration;
       if (!last) status('Connexion ouverte. Appuyez sur une touche pour vérifier la réception.');
       const opened = performance.now();
       watchdog = setInterval(() => {
@@ -142,7 +165,6 @@ export function initNintendo() {
       },500);
       controls();
     } catch (e) {
-      session.close();
       if (link === session) lose(e.name === 'NotFoundError' ? 'Sélection annulée ou manette introuvable. Vérifiez le modèle et SYNC.'
         : 'Connexion impossible. ' + e.message);
     }
@@ -153,12 +175,12 @@ export function initNintendo() {
     const done = !current;
     const locked = busy || pending;
     const button = el('Connect');
-    button.disabled = pending || frozen || busy;
-    button.textContent = pending ? 'Connexion…' : frozen ? 'Déconnectée' : link ? 'Déconnecter' : 'Connecter';
+    button.textContent = pending ? 'Annuler la connexion' : link ? 'Déconnecter' : run.frame ? 'Reconnecter' : 'Connecter';
     el('Power').disabled = el('Report').disabled = locked || !el('Fault').hidden;
-    el('Gen').disabled = el('Side').disabled = !!link || frozen;
+    el('Gen').disabled = el('Side').disabled = !!link;
     el('Actions').hidden = done;
     el('Finish').hidden = !done;
+    el('Finish').disabled = locked;
     el('Action').hidden = !steps[current]?.[2];
     el('Action').disabled = !live || locked || !el('Fault').hidden;
     const unavailable = ['haptic','lights'].includes(current) && !effectsDone[current];
@@ -168,7 +190,7 @@ export function initNintendo() {
       (current === 'sticks' && p.sides.some(s=>!run.sticks[s].rest || run.sticks[s].coverage < .9));
     el('Fail').disabled = !live || locked || unavailable;
     el('Retry').disabled = !live || locked;
-    el('Skip').disabled = locked || !last || frozen;
+    el('Skip').disabled = locked || !live;
     const completed = Object.keys(run.outcomes).length;
     el('Progress').textContent = completed + ' / ' + entries.length + ' étapes';
     for (const node of el('Nav').children) {
@@ -226,6 +248,10 @@ export function initNintendo() {
       const ctx = dials[side].querySelector('canvas').getContext('2d');
       draw_stick_dial(ctx,93,93,66,x,y,{circularity_data:s.bins.slice(36).concat(s.bins.slice(0,36)),errorPercent:s.error === null ? null : s.error*100});
       dials[side].lastElementChild.textContent = 'Tour '+Math.round(s.coverage*100)+' % · Écart '+pct(s.error)+' · Dérive '+pct(s.rest?.drift);
+    }
+    if (!link && frame && ['motion','mouse'].includes(current)) {
+      el('Motion').textContent = 'Mesure en pause. Reconnectez la manette pour continuer.';
+      return;
     }
     if (current === 'motion') el('Motion').textContent = frame?.imu ?
       'Axes X / Y / Z\nGyroscope (°/s)\n'+format(frame.imu.gyro)+'\nAccélération (g)\n'+format(frame.imu.accel) : 'En attente des capteurs…';
@@ -337,6 +363,7 @@ export function initNintendo() {
       sampling = Object.fromEntries(p.sides.map(s=>[s,[]]));
       el('Hint').textContent = 'Mesure en cours… Ne touchez plus la manette pendant trois secondes.';
       timer = setTimeout(()=>{
+        if (session !== link) return;
         for (const side of p.sides) run.sticks[side].rest = online() && !document.hidden ? restStats(sampling[side]) : null;
         sampling = null;
         busy = false;
@@ -349,6 +376,10 @@ export function initNintendo() {
       return;
     }
     el('Hint').textContent = 'Test en cours…';
+    effectsDone[id] = false;
+    timer = setTimeout(() => {
+      if (session === link) lose('La commande est restée sans réponse.');
+    },5000);
 
     try {
       await session.effect(id);
@@ -360,7 +391,7 @@ export function initNintendo() {
       effectsDone[id] = false;
       el('Hint').textContent = 'Commande indisponible. Passez cette étape, aucun défaut déduit.';
     } finally {
-      if (session === link) { busy = false; controls(); }
+      if (session === link) { clearTimeout(timer); busy = false; controls(); }
     }
   };
   function showReport(focusBattery) {
@@ -386,7 +417,7 @@ export function initNintendo() {
       return sideLabel(s)+' · Dérive '+pct(stick.rest?.drift)+' · Écart circulaire '+pct(stick.error)+
         (link?.calibration[s] || run.calibrated?.[s] ? '' : ' · Référence estimée');
     });
-    openPadReport({family:'Nintendo',model:p.label,measured:!!last,names:keys.map(reportKey),groups:{buttons:keys.map((_,i)=>i)},
+    openPadReport({family:'Nintendo',model:p.label,measured:!!run.frame,names:keys.map(reportKey),groups:{buttons:keys.map((_,i)=>i)},
       checks,results,failedKeys:(run.failed.buttons || []).map(reportKey),measures,warnings:[],focusBattery,
       readCharge:()=>run.frame?.charge,readVoltage:()=>run.frame?.millivolts,
       back:()=>{run.blocked = new Set(run.frame?.pressed || []);run.held.clear();},

@@ -1,6 +1,6 @@
 # Tester une manette Nintendo en magasin
 
-Ouvrir **SAV Manettes V11** dans Chrome ou Edge sur un PC équipé du Bluetooth. Utiliser le fichier HTML autonome téléchargé ou la version web en HTTPS. Depuis l’accueil, cliquer sur **Nintendo · Joy-Con et manettes Pro · Switch et Switch 2**.
+Ouvrir **SAV Manettes V11.1** dans Chrome ou Edge sur un PC équipé du Bluetooth. Utiliser le fichier HTML autonome téléchargé ou la version web en HTTPS. Depuis l’accueil, cliquer sur **Nintendo · Joy-Con et manettes Pro · Switch et Switch 2**.
 
 ## Connecter une manette
 
@@ -12,6 +12,12 @@ Sélectionner la console, puis le côté gauche, le côté droit ou la manette P
 | Joy-Con 2 gauche, Joy-Con 2 droit et manette Pro Switch 2 | Activer le Bluetooth du PC et maintenir SYNC jusqu’au défilement des voyants. Cliquer sur **Connecter** et choisir la manette directement dans le sélecteur Bluetooth du navigateur. Cette connexion Bluetooth LE est expérimentale. |
 
 Si la manette reste invisible, vérifier le modèle choisi, fermer les logiciels qui utilisent déjà la manette et relancer SYNC. Un refus d’accès, une incompatibilité ou une absence de données ne permettent pas de conclure à une panne. Le bouton **Rapport SAV (PDF)** reste utilisable pour saisir les contrôles réalisés sur une console.
+
+## En cas de coupure ou de changement de manette
+
+- **Même manette** — Rallumer la manette et rétablir le Bluetooth si nécessaire. Cliquer sur **Reconnecter**, puis sélectionner la même manette pour reprendre le dossier. Les résultats confirmés sont conservés. Relancer toute mesure interrompue.
+- **Autre manette** — Télécharger le PDF du dossier en cours. Cliquer sur **Nouvelle manette**, confirmer la remise à zéro, choisir le modèle et cliquer sur **Connecter**. Le modèle peut aussi être changé directement après une déconnexion, avec confirmation.
+- **Connexion sans réponse** — Fermer le sélecteur du navigateur s’il est ouvert ou cliquer sur **Annuler la connexion**. En cas de perte du signal, le rapport reste accessible sans recharger la page.
 
 ## Effectuer les contrôles
 

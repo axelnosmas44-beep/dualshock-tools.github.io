@@ -191,7 +191,9 @@ async function connect() {
 
     const supportedModels = ControllerFactory.getSupportedModels();
     const requestParams = { filters: supportedModels };
-    let devices = await navigator.hid.getDevices(); // Already connected?
+    // Previously authorised Nintendo and PS3 devices can still be listed here.
+    let devices = (await navigator.hid.getDevices()).filter(device =>
+      supportedModels.some(m => m.vendorId === device.vendorId && m.productId === device.productId));
     if (devices.length == 0) {
       devices = await navigator.hid.requestDevice(requestParams);
     }
@@ -515,7 +517,7 @@ function disconnectSync() {
 }
 
 async function handleDisconnectedDevice(e) {
-  if (!controller) return;
+  if (!controller || controller.getDevice() !== e.device) return;
   la("disconnected");
   console.log("Disconnected: " + e.device.productName)
   await disconnect();

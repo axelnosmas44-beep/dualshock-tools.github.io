@@ -72,7 +72,10 @@ const commandId = '649d4ac9-8eb7-4e6c-af44-1ea54fe5f005';
 const inputId = 'ab7de9be-89fe-49ad-828f-118f09df7fd2';
 const neutral = [0,1,64,64];
 const pulse = [0,0x71,0x40,0x5c];
-export function createLink(p, onFrame, onLoss) {
+// A late open or close must never close a newer session using the same handle.
+const owners = new WeakMap();
+const closing = new WeakMap();
+export function createLink(p, onFrame, onLoss, onSelected = () => {}) {
   let device, characteristic, command, seq = 0, closed = false, started = false, pending;
   const calibration = {};
   const guard = () => {
@@ -96,21 +99,55 @@ export function createLink(p, onFrame, onLoss) {
   }
   function bleInput(event) { receive(event.target.value); }
   function lost(event) {
-    if (!closed && (event.device || event.target) === device) { close(); onLoss(); }
+    if (closed || (event.device || event.target) !== device) return;
+    close();
+    onLoss();
+  }
+  function release() {
+    if (!device || owners.get(device) !== close) return;
+    owners.delete(device);
+    // Removing a device can invalidate the native handle before cleanup runs.
+    try {
+      if (p.second) {
+        if (device.gatt?.connected) device.gatt.disconnect();
+      } else if (device.opened) {
+        const done = Promise.resolve(device.close()).catch(() => {});
+        closing.set(device,done);
+        done.then(() => { if (closing.get(device) === done) closing.delete(device); });
+      }
+    } catch { /* The browser has already dropped the device. */ }
   }
   function close() {
+    if (closed) return;
     closed = true;
     pending?.resolve(null);
     if (!device) return;
     if (p.second) {
       characteristic?.removeEventListener('characteristicvaluechanged',bleInput);
       device.removeEventListener('gattserverdisconnected',lost);
-      if (device.gatt?.connected) device.gatt.disconnect();
     } else {
       navigator.hid.removeEventListener('disconnect',lost);
       device.removeEventListener('inputreport',hidInput);
-      if (device.opened) device.close().catch(() => {});
     }
+    release();
+  }
+  async function claim() {
+    guard();
+    onSelected(device);
+    owners.set(device,close);
+    if (p.second) device.addEventListener('gattserverdisconnected',lost);
+    else navigator.hid.addEventListener('disconnect',lost);
+    const previous = closing.get(device);
+    if (previous) await previous;
+    guard();
+  }
+  function checkOpened() {
+    // The operator may have cancelled while the native connection was opening.
+    if (closed && !owners.has(device)) {
+      owners.set(device,close);
+      release();
+    }
+    guard();
   }
   function hidCommand(id,...payload) {
     guard();
@@ -138,11 +175,11 @@ export function createLink(p, onFrame, onLoss) {
       if (!navigator.hid?.requestDevice) throw new Error('WebHID indisponible. Utilisez Chrome ou Edge sur PC.');
       [device] = await navigator.hid.requestDevice({filters:[{vendorId:0x057e,productId:p.pid}]});
       if (!device) throw new Error('Sélection annulée.');
+      await claim();
       guard();
       if (!device.opened) await device.open();
-      guard();
+      checkOpened();
       device.addEventListener('inputreport',hidInput);
-      navigator.hid.addEventListener('disconnect',lost);
       await hidCommand(3,0x30);
       const user = await readBlock(0x8010,22);
       const factory = await readBlock(0x603d,18);
@@ -162,12 +199,14 @@ export function createLink(p, onFrame, onLoss) {
       dataPrefix:new Uint8Array([0,0,0,0,0,p.pid & 255,p.pid >> 8]),
       mask:new Uint8Array([0,0,0,0,0,255,255])}];
     device = await navigator.bluetooth.requestDevice({filters:[{manufacturerData}],optionalServices:[serviceId]});
+    await claim();
     guard();
-    device.addEventListener('gattserverdisconnected',lost);
     const server = await device.gatt.connect();
-    guard();
+    checkOpened();
     const service = await server.getPrimaryService(serviceId);
+    guard();
     command = await service.getCharacteristic(commandId);
+    guard();
     characteristic = await service.getCharacteristic(inputId);
     guard();
     const flags = p.mouse ? 0x37 : 0x27;
@@ -177,6 +216,7 @@ export function createLink(p, onFrame, onLoss) {
     characteristic.addEventListener('characteristicvaluechanged',bleInput);
     started = true;
     await characteristic.startNotifications();
+    guard();
   }
   async function effect(key) {
     guard();
